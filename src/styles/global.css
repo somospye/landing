@@ -34,3 +34,74 @@ body {
 	opacity: 1;
 	transform: translateY(0);
 }
+
+/* Animated underline links */
+.link-underline {
+	position: relative;
+	display: inline-block;
+	text-decoration: none;
+}
+
+.link-underline__bar {
+	position: absolute;
+	bottom: 0;
+	height: 2px;
+	width: 0;
+	background-color: currentColor;
+	transition: width 0.28s ease;
+	pointer-events: none;
+}
+
+.link-underline--center .link-underline__bar {
+	left: 50%;
+	transform: translateX(-50%);
+}
+
+.link-underline--ltr .link-underline__bar {
+	left: 0;
+}
+
+.link-underline:hover .link-underline__bar,
+.link-underline:focus-visible .link-underline__bar {
+	width: 100%;
+}
+
+/* CTA / button hover */
+.btn-cta {
+	transition:
+		background-color 0.2s ease,
+		filter 0.2s ease,
+		opacity 0.2s ease;
+}
+
+.btn-cta:hover:not(:disabled) {
+	filter: brightness(1.2);
+}
+
+.btn-cta:disabled {
+	opacity: 0.7;
+	cursor: not-allowed;
+}
+
+.btn-icon {
+	transition:
+		background-color 0.2s ease,
+		filter 0.2s ease,
+		transform 0.2s ease;
+}
+
+.btn-icon:hover {
+	filter: brightness(1.25);
+	transform: translateY(-2px);
+}
+
+/* Focus rings */
+:where(a, button):focus-visible {
+	outline: 2px solid var(--color-white);
+	outline-offset: 3px;
+}
+
+:where(input, textarea):focus-visible {
+	outline: 2px solid var(--border);
+	outline-offset: 2px;
+}

@@ -7,7 +7,7 @@ import { DISCORD_INVITE_URL, NAVIGATION_LINKS } from "../consts.ts";
     <nav
         class="flex px-7 py-4 justify-between items-center font-[Bebas_Neue] font-normal text-2xl"
     >
-        <a href="/">
+        <a href="/" aria-label="Inicio Somos PyE">
             <Logo
                 class="text-(--logo) z-101"
                 height="40px"
@@ -18,18 +18,28 @@ import { DISCORD_INVITE_URL, NAVIGATION_LINKS } from "../consts.ts";
         <ul class="md:flex text-(--text-1) hidden">
             {
                 NAVIGATION_LINKS.map((item) => (
-                    <li class="pl-4 pr-4 pt-1 pb-1 uppercase hover:underline">
-                        <a href={item.href}>{item.name}</a>
+                    <li class="pl-4 pr-4 pt-1 pb-1 uppercase">
+                        <a
+                            href={item.href}
+                            class="link-underline link-underline--center"
+                        >
+                            {item.name}
+                            <span class="link-underline__bar" aria-hidden="true" />
+                        </a>
                     </li>
                 ))
             }
         </ul>
         <button
             id="menu-button"
-            class="relative md:hidden flex flex-row items-center justify-between"
+            type="button"
+            class="relative md:hidden flex flex-row items-center justify-between cursor-pointer"
+            aria-label="Abrir menú"
+            aria-expanded="false"
+            aria-controls="side-nav"
         >
             <span class="relative w-6 h-6"></span>
-            <span id="menu-open" class="absolute hover:cursor-pointer w-6 h-6">
+            <span id="menu-open" class="absolute w-6 h-6">
                 <span class="menu-line translate-y-2"></span>
                 <span class="menu-line"></span>
                 <span class="menu-line -translate-y-2"></span>
@@ -37,24 +47,38 @@ import { DISCORD_INVITE_URL, NAVIGATION_LINKS } from "../consts.ts";
         </button>
         <a
             href={DISCORD_INVITE_URL}
-            class="cursor-pointer p-2.5 pl-22 pr-22 text-white bg-(--bg-1) rounded-lg text-2xl
+            class="btn-cta cursor-pointer p-2.5 pl-22 pr-22 text-white bg-(--bg-1) rounded-lg text-2xl
             hidden lg:inline-block"
             >Unirme a la comunidad</a
         >
     </nav>
     <nav
+        id="side-nav"
         class="fixed top-0 right-0 h-screen z-100 bg-(--bg-2) flex flex-col p-5 border-l border-(--border)
         transition-all duration-300 translate-x-full"
+        aria-hidden="true"
+        inert
     >
-        <button id="menu-close" class="relative w-6 h-6 cursor-pointer">
+        <button
+            id="menu-close"
+            type="button"
+            class="relative w-6 h-6 cursor-pointer"
+            aria-label="Cerrar menú"
+        >
             <span class="menu-line rotate-45"></span>
             <span class="menu-line -rotate-45"></span>
         </button>
         <ul class="text-(--text-1) mt-3.5 flex flex-col">
             {
                 NAVIGATION_LINKS.map((item) => (
-                    <li class="py-3 pr-20 uppercase hover:underline block cursor-pointer border-y border-(--border)">
-                        <a href={item.href}>{item.name}</a>
+                    <li class="py-3 pr-20 uppercase block border-y border-(--border)">
+                        <a
+                            href={item.href}
+                            class="link-underline link-underline--center"
+                        >
+                            {item.name}
+                            <span class="link-underline__bar" aria-hidden="true" />
+                        </a>
                     </li>
                 ))
             }
@@ -85,16 +109,38 @@ import { DISCORD_INVITE_URL, NAVIGATION_LINKS } from "../consts.ts";
             "menu-close",
         ) as HTMLButtonElement;
 
-        const sideNav = menuClose?.parentElement as HTMLElement;
+        const sideNav = document.getElementById("side-nav") as HTMLElement;
 
         if (!menuButton || !menuClose || !sideNav) return;
 
-        menuButton.addEventListener("click", () => {
+        function openMenu() {
             sideNav.classList.remove("translate-x-full");
+            sideNav.removeAttribute("inert");
+            sideNav.setAttribute("aria-hidden", "false");
+            menuButton.setAttribute("aria-expanded", "true");
+            menuClose.focus();
+        }
+
+        function closeMenu() {
+            sideNav.classList.add("translate-x-full");
+            sideNav.setAttribute("inert", "");
+            sideNav.setAttribute("aria-hidden", "true");
+            menuButton.setAttribute("aria-expanded", "false");
+            menuButton.focus();
+        }
+
+        menuButton.addEventListener("click", () => {
+            openMenu();
         });
 
         menuClose.addEventListener("click", () => {
-            sideNav.classList.add("translate-x-full");
+            closeMenu();
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key !== "Escape") return;
+            if (sideNav.hasAttribute("inert")) return;
+            closeMenu();
         });
     });
 </script>
