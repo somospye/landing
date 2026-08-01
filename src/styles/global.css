@@ -66,19 +66,20 @@ body {
 	width: 100%;
 }
 
-/* CTA / button hover — primary black: brand-blue sweep L→R */
+/* CTA primario negro: white fill rises from bottom + hard offset (high contrast on blue) */
 .btn-cta {
 	position: relative;
-	overflow: hidden;
 	isolation: isolate;
 	letter-spacing: 0;
 	color: var(--color-white);
 	transition:
+		color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
 		letter-spacing 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+		box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+		transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
 		opacity 0.2s ease;
 }
 
-/* Resting black sits on ::after so the blue ::before can paint above it */
 .btn-cta:not(.btn-cta--accent) {
 	background-color: transparent;
 }
@@ -97,21 +98,24 @@ body {
 	position: absolute;
 	inset: 0;
 	z-index: -1;
-	background-color: var(--bg);
-	transform: scaleX(0);
-	transform-origin: left center;
-	transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+	background-color: var(--color-white);
+	transform: scaleY(0);
+	transform-origin: bottom center;
+	transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 	pointer-events: none;
 }
 
 .btn-cta:hover:not(:disabled)::before,
 .btn-cta:focus-visible:not(:disabled)::before {
-	transform: scaleX(1);
+	transform: scaleY(1);
 }
 
 .btn-cta:hover:not(:disabled),
 .btn-cta:focus-visible:not(:disabled) {
+	color: var(--bg-1);
 	letter-spacing: 0.04em;
+	transform: translate(-3px, -3px);
+	box-shadow: 4px 4px 0 0 var(--bg-1);
 }
 
 .btn-cta:disabled {
@@ -119,9 +123,11 @@ body {
 	cursor: not-allowed;
 }
 
-/* Accent (Enviar): invert to white, no sweep */
+/* Accent (Enviar): invert to white, no fill sweep / offset */
 .btn-cta--accent {
 	border: 2px solid transparent;
+	transform: none;
+	box-shadow: none;
 	transition:
 		background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
 		color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
@@ -140,6 +146,8 @@ body {
 	color: var(--bg-1);
 	border-color: var(--border);
 	letter-spacing: 0.04em;
+	transform: none;
+	box-shadow: none;
 }
 
 /* Social icon buttons: brand border + icon scale */
@@ -173,6 +181,11 @@ body {
 	.btn-icon,
 	.btn-icon svg {
 		transition: none;
+	}
+
+	.btn-cta:hover:not(:disabled),
+	.btn-cta:focus-visible:not(:disabled) {
+		transform: none;
 	}
 }
 
