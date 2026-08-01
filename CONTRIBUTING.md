@@ -73,12 +73,20 @@ BREAKING CHANGE: Added a new link to the navbar
 Antes de hacer commit, asegúrate de que tu código pase las validaciones de Biome:
 
 ```bash
-# Verificar formato y errores
-bun run format:check
+# Verificar formato y lint
+bun run check
+
+# Typecheck
+bun run typecheck
+
+# Build
+bun run build
 
 # Corregir formato automáticamente
 bun run format
 ```
+
+En cada push y pull request, GitHub Actions ejecuta Biome, typecheck, build y (en PRs) commitlint. También valida que la imagen Docker compile.
 
 ---
 
@@ -92,7 +100,7 @@ git checkout -b feature/nueva-funcionalidad
 
 2. Haz tus cambios y commits
 
-3. Abre un PR hacia `main`
+3. Abre un PR hacia `master`
 
 ---
 

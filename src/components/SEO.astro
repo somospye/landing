@@ -15,7 +15,7 @@ const {
 	type = 'website',
 } = Astro.props;
 
-import { SITE, ORGANIZATION } from '../config';
+import { ORGANIZATION, SITE } from '../config';
 
 const title = pageTitle ? `${pageTitle} | ${SITE.title}` : SITE.title;
 const desc = description || SITE.description;
