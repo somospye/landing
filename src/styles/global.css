@@ -66,16 +66,52 @@ body {
 	width: 100%;
 }
 
-/* CTA / button hover */
+/* CTA / button hover — primary black: brand-blue sweep L→R */
 .btn-cta {
+	position: relative;
+	overflow: hidden;
+	isolation: isolate;
+	letter-spacing: 0;
+	color: var(--color-white);
 	transition:
-		background-color 0.2s ease,
-		filter 0.2s ease,
+		letter-spacing 0.28s cubic-bezier(0.22, 1, 0.36, 1),
 		opacity 0.2s ease;
 }
 
-.btn-cta:hover:not(:disabled) {
-	filter: brightness(1.2);
+/* Resting black sits on ::after so the blue ::before can paint above it */
+.btn-cta:not(.btn-cta--accent) {
+	background-color: transparent;
+}
+
+.btn-cta:not(.btn-cta--accent)::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -2;
+	background-color: var(--bg-1);
+	pointer-events: none;
+}
+
+.btn-cta::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background-color: var(--bg);
+	transform: scaleX(0);
+	transform-origin: left center;
+	transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+	pointer-events: none;
+}
+
+.btn-cta:hover:not(:disabled)::before,
+.btn-cta:focus-visible:not(:disabled)::before {
+	transform: scaleX(1);
+}
+
+.btn-cta:hover:not(:disabled),
+.btn-cta:focus-visible:not(:disabled) {
+	letter-spacing: 0.04em;
 }
 
 .btn-cta:disabled {
@@ -83,16 +119,61 @@ body {
 	cursor: not-allowed;
 }
 
-.btn-icon {
+/* Accent (Enviar): invert to white, no sweep */
+.btn-cta--accent {
+	border: 2px solid transparent;
 	transition:
-		background-color 0.2s ease,
-		filter 0.2s ease,
-		transform 0.2s ease;
+		background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+		color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+		border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+		letter-spacing 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+		opacity 0.2s ease;
 }
 
-.btn-icon:hover {
-	filter: brightness(1.25);
-	transform: translateY(-2px);
+.btn-cta--accent::before {
+	content: none;
+}
+
+.btn-cta--accent:hover:not(:disabled),
+.btn-cta--accent:focus-visible:not(:disabled) {
+	background-color: var(--color-white);
+	color: var(--bg-1);
+	border-color: var(--border);
+	letter-spacing: 0.04em;
+}
+
+/* Social icon buttons: brand border + icon scale */
+.btn-icon {
+	border: 2px solid transparent;
+	transition:
+		border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+		transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-icon svg {
+	display: block;
+	transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-icon:hover,
+.btn-icon:focus-visible {
+	border-color: var(--border);
+	transform: rotate(-3deg);
+}
+
+.btn-icon:hover svg,
+.btn-icon:focus-visible svg {
+	transform: scale(1.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.btn-cta::before,
+	.btn-cta,
+	.btn-cta--accent,
+	.btn-icon,
+	.btn-icon svg {
+		transition: none;
+	}
 }
 
 /* Focus rings */
