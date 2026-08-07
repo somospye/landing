@@ -66,75 +66,28 @@ body {
 	width: 100%;
 }
 
-/* CTA primario negro: worm line crawls around the border on hover */
+/* CTA primario: border ring + letter-spacing (no continuous GPU animation) */
 .btn-cta {
 	position: relative;
 	z-index: 0;
-	isolation: isolate;
 	letter-spacing: 0;
 	color: var(--color-white);
 	transition:
 		letter-spacing 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+		box-shadow 0.28s ease,
 		opacity 0.2s ease;
 }
 
 .btn-cta:not(.btn-cta--accent) {
-	--worm-angle: 0deg;
 	background-color: var(--bg-1);
 	border-radius: 0.5rem;
-}
-
-.btn-cta:not(.btn-cta--accent)::before {
-	content: '';
-	position: absolute;
-	inset: -4px;
-	border-radius: calc(0.5rem + 4px);
-	padding: 4px;
-	background: conic-gradient(
-		from var(--worm-angle),
-		transparent 0%,
-		transparent 62%,
-		rgba(255, 255, 255, 0.35) 68%,
-		var(--color-white) 76%,
-		var(--color-white) 88%,
-		rgba(255, 255, 255, 0.35) 94%,
-		transparent 100%
-	);
-	-webkit-mask:
-		linear-gradient(#fff 0 0) content-box,
-		linear-gradient(#fff 0 0);
-	mask:
-		linear-gradient(#fff 0 0) content-box,
-		linear-gradient(#fff 0 0);
-	-webkit-mask-composite: xor;
-	mask-composite: exclude;
-	opacity: 0;
-	pointer-events: none;
-	transition: opacity 0.2s ease;
-	filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.55));
-}
-
-.btn-cta:not(.btn-cta--accent):hover::before,
-.btn-cta:not(.btn-cta--accent):focus-visible::before {
-	opacity: 1;
-	animation: worm-crawl 0.85s linear infinite;
+	box-shadow: 0 0 0 0 transparent;
 }
 
 .btn-cta:not(.btn-cta--accent):hover,
 .btn-cta:not(.btn-cta--accent):focus-visible {
 	letter-spacing: 0.04em;
-}
-
-@keyframes worm-crawl {
-	to {
-		--worm-angle: 360deg;
-	}
-}
-
-@property --worm-angle {
-	syntax: '<angle>';
-	inherits: false;
-	initial-value: 0deg;
+	box-shadow: 0 0 0 3px var(--color-white);
 }
 
 .btn-cta:disabled {
@@ -142,7 +95,7 @@ body {
 	cursor: not-allowed;
 }
 
-/* Accent (Enviar): invert to white, no worm */
+/* Accent (Enviar): invert to white */
 .btn-cta--accent {
 	border: 2px solid transparent;
 	transition:
@@ -153,11 +106,6 @@ body {
 		opacity 0.2s ease;
 }
 
-.btn-cta--accent::before {
-	content: none;
-	animation: none;
-}
-
 .btn-cta--accent:hover:not(:disabled),
 .btn-cta--accent:focus-visible:not(:disabled) {
 	background-color: var(--color-white);
@@ -166,45 +114,16 @@ body {
 	letter-spacing: 0.04em;
 }
 
-/* Social icon buttons: white worm border (same idea as primary CTAs) */
+/* Social icon buttons: matching border ring */
 .btn-icon {
-	--worm-angle: 0deg;
 	position: relative;
 	z-index: 0;
-	isolation: isolate;
 	background-color: var(--bg-1);
 	border-radius: 2rem;
-	transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.btn-icon::before {
-	content: '';
-	position: absolute;
-	inset: -4px;
-	border-radius: calc(2rem + 4px);
-	padding: 4px;
-	background: conic-gradient(
-		from var(--worm-angle),
-		transparent 0%,
-		transparent 62%,
-		rgba(255, 255, 255, 0.35) 68%,
-		var(--color-white) 76%,
-		var(--color-white) 88%,
-		rgba(255, 255, 255, 0.35) 94%,
-		transparent 100%
-	);
-	-webkit-mask:
-		linear-gradient(#fff 0 0) content-box,
-		linear-gradient(#fff 0 0);
-	mask:
-		linear-gradient(#fff 0 0) content-box,
-		linear-gradient(#fff 0 0);
-	-webkit-mask-composite: xor;
-	mask-composite: exclude;
-	opacity: 0;
-	pointer-events: none;
-	transition: opacity 0.2s ease;
-	filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.55));
+	box-shadow: 0 0 0 0 transparent;
+	transition:
+		transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+		box-shadow 0.28s ease;
 }
 
 .btn-icon svg {
@@ -214,10 +133,9 @@ body {
 	transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.btn-icon:hover::before,
-.btn-icon:focus-visible::before {
-	opacity: 1;
-	animation: worm-crawl 0.85s linear infinite;
+.btn-icon:hover,
+.btn-icon:focus-visible {
+	box-shadow: 0 0 0 3px var(--color-white);
 }
 
 .btn-icon:hover svg,
@@ -226,11 +144,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.btn-cta:not(.btn-cta--accent)::before,
-	.btn-icon::before {
-		animation: none;
-	}
-
 	.btn-cta,
 	.btn-cta--accent,
 	.btn-icon,

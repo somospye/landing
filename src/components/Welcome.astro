@@ -75,6 +75,48 @@ import Decoration from "./Circle.astro";
 </style>
 
 <script>
+	const activeIntervals = new Set<ReturnType<typeof setInterval>>();
+	let sectionVisible = false;
+	const visibilityWaiters: Array<() => void> = [];
+
+	function trackInterval(id: ReturnType<typeof setInterval>) {
+		activeIntervals.add(id);
+		return id;
+	}
+
+	function clearTrackedIntervals() {
+		for (const id of activeIntervals) {
+			clearInterval(id);
+		}
+		activeIntervals.clear();
+	}
+
+	function setSectionVisible(visible: boolean) {
+		sectionVisible = visible;
+		if (visible) {
+			const pending = visibilityWaiters.splice(0);
+			for (const resume of pending) resume();
+		} else {
+			clearTrackedIntervals();
+		}
+	}
+
+	async function waitWhileVisible(ms: number) {
+		const end = Date.now() + ms;
+		while (Date.now() < end) {
+			if (!sectionVisible) {
+				await new Promise<void>((resolve) => {
+					visibilityWaiters.push(resolve);
+				});
+			}
+			const remaining = end - Date.now();
+			if (remaining <= 0) break;
+			await new Promise((resolve) =>
+				setTimeout(resolve, Math.min(50, remaining)),
+			);
+		}
+	}
+
 	async function console(discordData: any, stopSpinner: Function) {
 		const consoleElement = document.getElementById("console");
 		if (!consoleElement) return;
@@ -93,17 +135,22 @@ import Decoration from "./Circle.astro";
 			const spinnerElement = document.createElement("span");
 			const spinnerChars = ["|", "/", "—", "\\"];
 			let i = 0;
-			const interval = setInterval(() => {
-				spinnerElement.textContent =
-					spinnerChars[i % spinnerChars.length];
-				i++;
-			}, 100);
+			const interval = trackInterval(
+				setInterval(() => {
+					spinnerElement.textContent =
+						spinnerChars[i % spinnerChars.length];
+					i++;
+				}, 100),
+			);
 			spinnerElement.textContent = spinnerChars[0];
 			consoleElement.appendChild(spinnerElement);
 			scrollToBottom();
-			await new Promise((resolve) => setTimeout(resolve, duration));
+			await waitWhileVisible(duration);
 			clearInterval(interval);
-			consoleElement.removeChild(spinnerElement);
+			activeIntervals.delete(interval);
+			if (spinnerElement.parentElement) {
+				consoleElement.removeChild(spinnerElement);
+			}
 		}
 
 		async function clear() {
@@ -111,7 +158,7 @@ import Decoration from "./Circle.astro";
 		}
 
 		function scrollToBottom() {
-			consoleElement.parentElement.scrollTo({
+			consoleElement.parentElement?.scrollTo({
 				behavior: "smooth",
 				top: consoleElement.scrollHeight,
 			});
@@ -135,7 +182,7 @@ import Decoration from "./Circle.astro";
 				}
 				lineElement.textContent += line[i];
 				if (delay > 0) {
-					await wait(delay);
+					await waitWhileVisible(delay);
 				}
 				scrollToBottom();
 			}
@@ -164,11 +211,7 @@ import Decoration from "./Circle.astro";
 			});
 		}
 
-		async function wait(ms: number) {
-			return new Promise((resolve) => setTimeout(resolve, ms));
-		}
-
-		await wait(3000);
+		await waitWhileVisible(3000);
 		stopSpinner();
 
 		await write("Cargando datos de la comunidad...");
@@ -182,7 +225,7 @@ import Decoration from "./Circle.astro";
 
 		for (const channel of discordData.channels) {
 			await write(`  - #${channel.name}\n`, 0);
-			await wait(10);
+			await waitWhileVisible(10);
 		}
 		await newLine();
 
@@ -192,7 +235,7 @@ import Decoration from "./Circle.astro";
 		await write(`Miembros cargados: ${discordData.members.length}\n`);
 		for (const member of discordData.members) {
 			await write(`  - ${member.username}\n`, 0);
-			await wait(10);
+			await waitWhileVisible(10);
 		}
 		await newLine();
 		await write("Finalizando...");
@@ -264,15 +307,18 @@ import Decoration from "./Circle.astro";
 
 		updateTime();
 
-		/// Active count from Discord API
-
 		const onlineCountElement = document.getElementById("online-count");
+		const container = document.getElementById("console-container");
+		const section = onlineCountElement?.closest("section");
 
 		const intervalTime = 10;
+		let stopSpinner: Function = () => {};
+		let discordData: any = null;
+		let effectsStarted = false;
 
 		function startCount(to = 0) {
 			const from = 0;
-			const duration = 2000; // Duración total de la animación en ms
+			const duration = 2000;
 
 			const lerp = (start: number, end: number, t: number) => {
 				return start + (end - start) * t;
@@ -284,55 +330,112 @@ import Decoration from "./Circle.astro";
 
 			const startTime = Date.now();
 
-			const interval = setInterval(() => {
-				const currentTime = Math.min(Date.now() - startTime, duration);
-				const t = currentTime / duration;
-				const currentCount = Math.floor(lerp(from, to, easeInOut(t)));
-				if (onlineCountElement) {
-					onlineCountElement.textContent = currentCount.toString();
-				}
-				if (currentTime >= duration) {
-					clearInterval(interval);
-				}
-			}, intervalTime);
+			const interval = trackInterval(
+				setInterval(() => {
+					const currentTime = Math.min(
+						Date.now() - startTime,
+						duration,
+					);
+					const t = currentTime / duration;
+					const currentCount = Math.floor(
+						lerp(from, to, easeInOut(t)),
+					);
+					if (onlineCountElement) {
+						onlineCountElement.textContent =
+							currentCount.toString();
+					}
+					if (currentTime >= duration) {
+						clearInterval(interval);
+						activeIntervals.delete(interval);
+					}
+				}, intervalTime),
+			);
 		}
 
 		function infiniteSpinner(): Function {
-			const console = document.getElementById("console");
-			if (!console) return () => {};
+			const consoleEl = document.getElementById("console");
+			if (!consoleEl) return () => {};
 
 			const spinnerElement = document.createElement("span");
-			console.appendChild(spinnerElement);
+			consoleEl.appendChild(spinnerElement);
 
 			const spinnerChars = ["|", "/", "—", "\\"];
 			let i = 0;
-			const interval = setInterval(() => {
-				spinnerElement.textContent =
-					spinnerChars[i % spinnerChars.length];
-				i++;
-			}, 100);
+			const interval = trackInterval(
+				setInterval(() => {
+					spinnerElement.textContent =
+						spinnerChars[i % spinnerChars.length];
+					i++;
+				}, 100),
+			);
 
 			return () => {
 				clearInterval(interval);
+				activeIntervals.delete(interval);
 				spinnerElement.remove();
 			};
 		}
 
-		let stopSpinner: Function = infiniteSpinner();
+		function isConsoleShown() {
+			if (!container) return false;
+			return getComputedStyle(container).display !== "none";
+		}
+
+		function startEffectsWhenVisible() {
+			if (!sectionVisible || !discordData || effectsStarted) return;
+			effectsStarted = true;
+
+			if (isConsoleShown()) {
+				stopSpinner = infiniteSpinner();
+				console(discordData, stopSpinner);
+			} else {
+				stopSpinner = () => {};
+			}
+
+			startCount(discordData.presence_count || 0);
+		}
+
+		function pauseEffects() {
+			stopSpinner();
+			stopSpinner = () => {};
+			clearTrackedIntervals();
+		}
 
 		fetch(
 			"https://discordapp.com/api/guilds/768278151435386900/widget.json",
 		)
 			.then((response) => response.json())
 			.then((data) => {
-				console(data, stopSpinner);
-				startCount(data.presence_count || 0);
+				discordData = data;
+				if (onlineCountElement && !sectionVisible) {
+					onlineCountElement.textContent = String(
+						data.presence_count || 0,
+					);
+				}
+				startEffectsWhenVisible();
 			})
 			.catch(() => {});
 
-		// Focus console on click
-
-		const container = document.getElementById("console-container");
+		const observeTarget = section ?? container ?? onlineCountElement;
+		if (observeTarget) {
+			const observer = new IntersectionObserver(
+				(entries) => {
+					for (const entry of entries) {
+						if (entry.isIntersecting) {
+							setSectionVisible(true);
+							startEffectsWhenVisible();
+						} else {
+							setSectionVisible(false);
+							pauseEffects();
+						}
+					}
+				},
+				{ threshold: 0.15 },
+			);
+			observer.observe(observeTarget);
+		} else {
+			setSectionVisible(true);
+		}
 
 		if (container) {
 			container.addEventListener("click", () => {
