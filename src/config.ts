@@ -24,6 +24,7 @@ export const ORGANIZATION = {
 		'https://x.com/somospye',
 		'https://www.youtube.com/@somospye',
 		'https://www.instagram.com/somospye',
+		'https://www.linkedin.com/company/somospye/',
 		'https://twitch.tv/somospye',
 		'https://github.com/somospye',
 	],

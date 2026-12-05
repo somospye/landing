@@ -1,14 +1,15 @@
 import type { SvgComponent } from 'astro/types';
 import DiscordLogo from './assets/icons/discord.svg';
 import InstagramLogo from './assets/icons/instagram.svg';
+import LinkedinLogo from './assets/icons/linkedin.svg';
 import XLogo from './assets/icons/x.svg';
 import YoutubeLogo from './assets/icons/youtube.svg';
 
-export const PYETIMES_URL = 'https://pyetimes.com';
 export const GITHUB_URL = 'https://github.com/somospye';
 export const DISCORD_INVITE_URL = 'https://discord.gg/programacion';
 export const TWITTER_URL = 'https://x.com/somospye';
 export const INSTAGRAM_URL = 'https://www.instagram.com/somospye';
+export const LINKEDIN_URL = 'https://www.linkedin.com/company/somospye/';
 export const YOUTUBE_URL = 'https://www.youtube.com/@somospye';
 
 export interface NavLink {
@@ -20,7 +21,6 @@ export const NAVIGATION_LINKS: NavLink[] = [
 	{ name: 'Unirme', href: DISCORD_INVITE_URL },
 	{ name: 'Contactos', href: '#contact' },
 	{ name: 'GitHub', href: GITHUB_URL },
-	{ name: 'PyE Times', href: PYETIMES_URL },
 ];
 
 interface SocialLink {
@@ -49,6 +49,11 @@ export const SOCIAL_LINKS: SocialLink[] = [
 		name: 'Instagram',
 		href: INSTAGRAM_URL,
 		icon: InstagramLogo,
+	},
+	{
+		name: 'LinkedIn',
+		href: LINKEDIN_URL,
+		icon: LinkedinLogo,
 	},
 ];
 
