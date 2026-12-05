@@ -1,25 +1,27 @@
 ---
-import { SOCIAL_LINKS } from "../consts.ts";
+import { isExternalLink, SOCIAL_LINKS } from "../consts.ts";
 import Decoration from "./Circle.astro";
 ---
 
 <section
     class="py-50 relative h-[854px] box-content overflow-hidden lg:overflow-visible"
+    aria-labelledby="cta-title"
 >
-    <div class="w-full -z-10">
+    <div class="w-full -z-10" aria-hidden="true">
         <Decoration
             class="absolute ml-[50%] w-[854px] translate-x-[-50%]"
-            height="100%"
         />
     </div>
-    <section
+    <div
         class="absolute px-10 text-center w-full lg:ml-[50%] lg:w-[854px]
                lg:translate-x-[-50%] flex flex-col items-center gap-14 py-55 md:py-70"
     >
-        <span
+        <h2
+            id="cta-title"
             class="reveal text-(--text-1) font-[Bebas_Neue] font-normal text-6xl lg:text-7xl"
-            >Únete a nuestra comunidad</span
         >
+            Únete a nuestra comunidad
+        </h2>
         <ul
             class="reveal gap-8 grid grid-cols-2 md:flex md:flex-row
                        sm:justify-center"
@@ -30,14 +32,23 @@ import Decoration from "./Circle.astro";
                         <a
                             href={social.href}
                             target="_blank"
-                            rel="noopener noreferrer"
-                            class="p-7 bg-(--bg-1) rounded-4xl block "
+                            rel={
+                                isExternalLink(social.href)
+                                    ? "noopener noreferrer"
+                                    : undefined
+                            }
+                            class="p-7 bg-(--bg-1) rounded-4xl block"
+                            aria-label={`Abrir ${social.name} de Somos PyE`}
                         >
-                            <social.icon width="58px" height="58px" />
+                            <social.icon
+                                width="58px"
+                                height="58px"
+                                aria-hidden="true"
+                            />
                         </a>
                     </li>
                 ))
             }
         </ul>
-    </section>
+    </div>
 </section>

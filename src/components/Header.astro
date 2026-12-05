@@ -1,13 +1,23 @@
 ---
 import Logo from "../assets/logo.svg";
-import { DISCORD_INVITE_URL, NAVIGATION_LINKS } from "../consts.ts";
+import {
+	DISCORD_INVITE_URL,
+	isExternalLink,
+	NAVIGATION_LINKS,
+} from "../consts.ts";
+
+const linkAttrs = (href: string) =>
+	isExternalLink(href)
+		? { target: "_blank", rel: "noopener noreferrer" }
+		: {};
 ---
 
 <header>
     <nav
         class="flex px-7 py-4 justify-between items-center font-[Bebas_Neue] font-normal text-2xl"
+        aria-label="Navegación principal"
     >
-        <a href="/">
+        <a href="/" aria-label="Somos PyE — ir al inicio">
             <Logo
                 class="text-(--logo) z-101"
                 height="40px"
@@ -19,17 +29,23 @@ import { DISCORD_INVITE_URL, NAVIGATION_LINKS } from "../consts.ts";
             {
                 NAVIGATION_LINKS.map((item) => (
                     <li class="pl-4 pr-4 pt-1 pb-1 uppercase hover:underline">
-                        <a href={item.href}>{item.name}</a>
+                        <a href={item.href} {...linkAttrs(item.href)}>
+                            {item.name}
+                        </a>
                     </li>
                 ))
             }
         </ul>
         <button
             id="menu-button"
+            type="button"
             class="relative md:hidden flex flex-row items-center justify-between"
+            aria-label="Abrir menú"
+            aria-controls="mobile-menu"
+            aria-expanded="false"
         >
             <span class="relative w-6 h-6"></span>
-            <span id="menu-open" class="absolute hover:cursor-pointer w-6 h-6">
+            <span id="menu-open" class="absolute w-6 h-6" aria-hidden="true">
                 <span class="menu-line translate-y-2"></span>
                 <span class="menu-line"></span>
                 <span class="menu-line -translate-y-2"></span>
@@ -37,29 +53,44 @@ import { DISCORD_INVITE_URL, NAVIGATION_LINKS } from "../consts.ts";
         </button>
         <a
             href={DISCORD_INVITE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             class="cursor-pointer p-2.5 pl-22 pr-22 text-white bg-(--bg-1) rounded-lg text-2xl
             hidden lg:inline-block"
             >Unirme a la comunidad</a
         >
     </nav>
-    <nav
-        class="fixed top-0 right-0 h-screen z-100 bg-(--bg-2) flex flex-col p-5 border-l border-(--border)
-        transition-all duration-300 translate-x-full"
-    >
-        <button id="menu-close" class="relative w-6 h-6 cursor-pointer">
-            <span class="menu-line rotate-45"></span>
-            <span class="menu-line -rotate-45"></span>
-        </button>
-        <ul class="text-(--text-1) mt-3.5 flex flex-col">
-            {
-                NAVIGATION_LINKS.map((item) => (
-                    <li class="py-3 pr-20 uppercase hover:underline block cursor-pointer border-y border-(--border)">
-                        <a href={item.href}>{item.name}</a>
-                    </li>
-                ))
-            }
-        </ul>
-    </nav>
+    <div class="pointer-events-none fixed inset-0 z-100 overflow-hidden">
+        <nav
+            id="mobile-menu"
+            class="pointer-events-auto absolute top-0 right-0 h-screen bg-(--bg-2) flex flex-col p-5 border-l border-(--border)
+            transition-all duration-300 translate-x-full"
+            aria-label="Navegación móvil"
+            aria-hidden="true"
+            inert
+        >
+            <button
+                id="menu-close"
+                type="button"
+                class="relative w-6 h-6 cursor-pointer"
+                aria-label="Cerrar menú"
+            >
+                <span class="menu-line rotate-45" aria-hidden="true"></span>
+                <span class="menu-line -rotate-45" aria-hidden="true"></span>
+            </button>
+            <ul class="text-(--text-1) mt-3.5 flex flex-col">
+                {
+                    NAVIGATION_LINKS.map((item) => (
+                        <li class="py-3 pr-20 uppercase hover:underline block cursor-pointer border-y border-(--border)">
+                            <a href={item.href} {...linkAttrs(item.href)}>
+                                {item.name}
+                            </a>
+                        </li>
+                    ))
+                }
+            </ul>
+        </nav>
+    </div>
 </header>
 
 <style>
@@ -76,25 +107,74 @@ import { DISCORD_INVITE_URL, NAVIGATION_LINKS } from "../consts.ts";
 </style>
 
 <script>
-    document.addEventListener("DOMContentLoaded", () => {
-        const menuButton = document.getElementById(
-            "menu-button",
-        ) as HTMLButtonElement;
+    function initMobileMenu() {
+        const button = document.getElementById("menu-button");
+        const menu = document.getElementById("mobile-menu");
+        const closeButton = document.getElementById("menu-close");
 
-        const menuClose = document.getElementById(
-            "menu-close",
-        ) as HTMLButtonElement;
+        if (!button || !menu || !closeButton) return;
 
-        const sideNav = menuClose?.parentElement as HTMLElement;
+        const isOpen = () => menu.getAttribute("aria-hidden") === "false";
 
-        if (!menuButton || !menuClose || !sideNav) return;
+        function setOpen(open: boolean) {
+            menu.classList.toggle("translate-x-full", !open);
+            menu.setAttribute("aria-hidden", String(!open));
+            if (open) {
+                menu.removeAttribute("inert");
+            } else {
+                menu.setAttribute("inert", "");
+            }
+            button.setAttribute("aria-expanded", String(open));
+            button.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+            document.body.classList.toggle("menu-open", open);
 
-        menuButton.addEventListener("click", () => {
-            sideNav.classList.remove("translate-x-full");
+            if (open) {
+                menu.querySelector<HTMLElement>("a[href]")?.focus();
+            } else {
+                button.focus();
+            }
+        }
+
+        button.addEventListener("click", () => setOpen(!isOpen()));
+        closeButton.addEventListener("click", () => setOpen(false));
+
+        for (const link of menu.querySelectorAll<HTMLAnchorElement>("a[href]")) {
+            link.addEventListener("click", () => setOpen(false));
+        }
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && isOpen()) {
+                event.preventDefault();
+                setOpen(false);
+            }
         });
 
-        menuClose.addEventListener("click", () => {
-            sideNav.classList.add("translate-x-full");
+        // Mantiene el foco dentro del panel mientras está abierto.
+        menu.addEventListener("keydown", (event) => {
+            if (event.key !== "Tab" || !isOpen()) return;
+
+            const focusables = menu.querySelectorAll<HTMLElement>(
+                'a[href], button:not([disabled])',
+            );
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            if (!first || !last) return;
+
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
         });
-    });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initMobileMenu, {
+            once: true,
+        });
+    } else {
+        initMobileMenu();
+    }
 </script>

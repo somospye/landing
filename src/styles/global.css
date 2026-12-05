@@ -12,25 +12,56 @@
 
 	--text-1: #ffffff;
 	--text-2: #eee;
-	--text-3: #000000;
 
 	--border: #009ef9;
-	--border-2: #bababa;
 
 	--logo: #ffffff;
 }
 
+html {
+	scrollbar-gutter: stable;
+}
+
 body {
-	font-family: Inter, sans-serif;
+	font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+}
+
+/* Evita el scroll de fondo mientras el menú móvil está abierto. */
+body.menu-open {
+	overflow: hidden;
+}
+
+/* Foco visible para navegación por teclado. */
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+	outline: 2px solid var(--text-1);
+	outline-offset: 3px;
+	border-radius: 4px;
+}
+
+a {
+	text-underline-offset: 4px;
 }
 
 .reveal {
 	opacity: 0;
 	transform: translateY(100px);
-	transition: all 0.6s ease;
+	transition:
+		opacity 0.6s ease,
+		transform 0.6s ease;
 }
 
 .reveal.visible {
 	opacity: 1;
 	transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.reveal,
+	.reveal.visible {
+		opacity: 1;
+		transform: none;
+		transition: none;
+	}
 }

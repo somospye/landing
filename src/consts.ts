@@ -11,12 +11,12 @@ export const TWITTER_URL = 'https://x.com/somospye';
 export const INSTAGRAM_URL = 'https://www.instagram.com/somospye';
 export const YOUTUBE_URL = 'https://www.youtube.com/@somospye';
 
-interface Link {
+export interface NavLink {
 	name: string;
 	href: string;
 }
 
-export const NAVIGATION_LINKS: Link[] = [
+export const NAVIGATION_LINKS: NavLink[] = [
 	{ name: 'Unirme', href: DISCORD_INVITE_URL },
 	{ name: 'Contactos', href: '#contact' },
 	{ name: 'GitHub', href: GITHUB_URL },
@@ -51,3 +51,8 @@ export const SOCIAL_LINKS: SocialLink[] = [
 		icon: InstagramLogo,
 	},
 ];
+
+/** `true` para enlaces absolutos que salen del sitio. */
+export function isExternalLink(href: string): boolean {
+	return href.startsWith('http://') || href.startsWith('https://');
+}

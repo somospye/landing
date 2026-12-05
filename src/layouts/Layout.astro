@@ -5,33 +5,44 @@ import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import SEO from "../components/SEO.astro";
 import { SITE } from "../config";
+
+const canonicalURL = new URL(Astro.url.pathname, SITE.url).href;
 ---
+
 
 <!doctype html>
 <html lang={SITE.locale}>
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="color-scheme" content="dark" />
+		<meta name="theme-color" content="#008bf9" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta name="generator" content={Astro.generator} />
 
-		<SEO />
+		<SEO canonicalURL={canonicalURL} />
 
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
-			href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Oswald:wght@200..700&display=swap"
-			rel="stylesheet"
-		/>
-		<link
 			href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Oswald:wght@200..700&display=swap"
 			rel="stylesheet"
 		/>
+
+		<noscript>
+			<style>
+				.reveal {
+					opacity: 1;
+					transform: none;
+				}
+			</style>
+		</noscript>
 	</head>
 	<body
-		class="flex w-screen min-h-screen flex-col items-center justify-between bg-(--bg) overflow-x-hidden overflow-y-hidden"
+		class="flex w-full min-h-svh flex-col items-center justify-between bg-(--bg) overflow-x-hidden"
 	>
-		<main class="max-w-[1980px] w-full">
+		<a href="#contenido" class="skip-link">Saltar al contenido</a>
+		<main id="contenido" class="max-w-[1980px] w-full">
 			<Header />
 			<slot />
 			<Footer />
@@ -44,24 +55,53 @@ import { SITE } from "../config";
 	body {
 		margin: 0;
 		width: 100%;
-		height: 100%;
+		min-height: 100%;
+	}
+
+	.skip-link {
+		position: absolute;
+		top: -100px;
+		left: 1rem;
+		z-index: 200;
+		padding: 0.75rem 1rem;
+		color: var(--text-1);
+		background: var(--bg-1);
+		border-radius: 0.5rem;
+		transition: top 0.2s ease;
+	}
+
+	.skip-link:focus-visible {
+		top: 1rem;
 	}
 </style>
 
 <script>
-	document.addEventListener("DOMContentLoaded", () => {
+	function initReveal() {
+		const elements = document.querySelectorAll<HTMLElement>(".reveal");
+		const prefersReducedMotion = window.matchMedia(
+			"(prefers-reduced-motion: reduce)",
+		).matches;
+
+		if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+			for (const element of elements) element.classList.add("visible");
+			return;
+		}
+
 		const observer = new IntersectionObserver((entries) => {
-			entries.forEach((entry) => {
+			for (const entry of entries) {
 				if (entry.isIntersecting) {
 					entry.target.classList.add("visible");
-					// Si no querés que desaparezca cuando se deje de ver:
 					observer.unobserve(entry.target);
 				}
-			});
+			}
 		});
 
-		document
-			.querySelectorAll(".reveal")
-			.forEach((el) => observer.observe(el));
-	});
+		for (const element of elements) observer.observe(element);
+	}
+
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", initReveal, { once: true });
+	} else {
+		initReveal();
+	}
 </script>

@@ -2,9 +2,15 @@
 import Circle1 from "../assets/circle_0.svg";
 import Circle2 from "../assets/circle_1.svg";
 import Circle3 from "../assets/circle_2.svg";
+
+interface Props {
+	class?: string;
+}
+
+const { class: className } = Astro.props;
 ---
 
-<div class={Astro.props.class}>
+<div class={className} aria-hidden="true">
     <Circle1 class="absolute animate-spin" />
     <Circle2 class="absolute animate-spin-clockwise" />
     <Circle3 class="absolute animate-spin-2" />
@@ -39,5 +45,13 @@ import Circle3 from "../assets/circle_2.svg";
 
     .animate-spin-clockwise {
         animation: spin-clockwise 200s linear infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .animate-spin,
+        .animate-spin-2,
+        .animate-spin-clockwise {
+            animation: none;
+        }
     }
 </style>

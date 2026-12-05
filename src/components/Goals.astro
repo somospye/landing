@@ -1,17 +1,21 @@
 ---
-
 ---
 
 <section
-    class="flex flex-col w-full gap-6 items-center py-70 px-5 lg:pl-15 lg:text-3xl text- text-(--text-2)"
+    class="relative flex flex-col w-full gap-6 items-center overflow-hidden py-70 px-5 lg:pl-15 lg:text-3xl text-(--text-2)"
+    aria-labelledby="about-title"
 >
     <div
         class="absolute reveal -mt-25 w-[150%] h-[450px] lg:h-[500px] bg-[#1997FA] -rotate-2"
+        aria-hidden="true"
     >
     </div>
-    <div class="reveal lg:w-[906px] text-center font-bold text-3xl lg:text-5xl">
+    <h2
+        id="about-title"
+        class="reveal lg:w-[906px] text-center font-bold text-3xl lg:text-5xl"
+    >
         Un lugar para aprender, crecer y conectar.
-    </div>
+    </h2>
     <div class="reveal lg:w-[906px] text-center">
         Aquí encontrarás un espacio para compartir conocimientos, acceder a
         recursos valiosos, participar en eventos y relacionarte con personas que

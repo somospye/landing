@@ -12,7 +12,10 @@ import Layout from "../layouts/Layout.astro";
 
 <Layout>
 	<Cover />
-	<section class="relative w-0 h-0 pl-15 -z-10 pointer-events-none md:w-auto">
+	<section
+		class="relative w-0 h-0 pl-15 -z-10 pointer-events-none md:w-auto"
+		aria-hidden="true"
+	>
 		<div class="absolute top-20 pointer-events-none text-black">
 			<Skeleton />
 		</div>
