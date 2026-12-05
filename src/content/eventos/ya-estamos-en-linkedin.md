@@ -3,6 +3,7 @@ title: Ya estamos en LinkedIn
 date: 2026-12-05
 tag: Nota
 summary: Abrimos la página de Somos PyE en LinkedIn para llevar la comunidad y las oportunidades más allá de Discord.
+author: LDarki
 cover: /covers/linkedin-somospye.png
 ---
 

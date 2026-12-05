@@ -3,6 +3,7 @@ title: Estamos construyendo una plataforma educativa
 date: 2026-12-05
 tag: Nota
 summary: Un ecosistema abierto con proyectos, aprendizaje, empleos y laboratorios interactivos para programadores y estudiantes.
+author: LDarki
 cover: /covers/plataforma-educativa.png
 ---
 
