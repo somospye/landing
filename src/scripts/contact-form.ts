@@ -1,70 +1,68 @@
+const FALLBACK_EMAIL = 'contacto@somospye.org';
+
+/** Construye el enlace `mailto:` con asunto y cuerpo precargados. */
+export function buildMailtoUrl(
+	email: string,
+	fields: { name: string; from: string; message: string },
+): string {
+	const subject = `Contacto desde somospye.org — ${fields.name}`;
+	const body = [`Nombre: ${fields.name}`, `Email: ${fields.from}`, '', fields.message].join('\r\n');
+
+	return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
 export function initContactForm(): void {
 	const form = document.getElementById('contact-form');
 	const status = document.getElementById('contact-status');
 	const button = document.getElementById('send-button');
+	const fallback = document.getElementById('contact-mailto');
 
 	if (!(form instanceof HTMLFormElement) || !status || !(button instanceof HTMLButtonElement)) {
 		return;
 	}
 
 	const formEl = form;
-	const statusEl = status;
-	const buttonEl = button;
-	const endpoint = (formEl.dataset.endpoint ?? '').trim();
+	const statusEl: HTMLElement = status;
+	const buttonEl: HTMLButtonElement = button;
+	const fallbackEl = fallback instanceof HTMLAnchorElement ? fallback : null;
+	const email = (formEl.dataset.contactEmail ?? FALLBACK_EMAIL).trim();
 
 	function setStatus(message: string, state: 'idle' | 'success' | 'error' = 'idle') {
 		statusEl.textContent = message;
 		statusEl.dataset.state = state;
 	}
 
-	formEl.addEventListener('submit', async (event) => {
+	formEl.addEventListener('submit', (event) => {
 		event.preventDefault();
+
 		if (!formEl.checkValidity()) {
 			formEl.reportValidity();
 			return;
 		}
 
-		const data = new FormData(form);
-		const payload = {
+		const data = new FormData(formEl);
+		const mailto = buildMailtoUrl(email, {
 			name: String(data.get('name') ?? '').trim(),
-			email: String(data.get('email') ?? '').trim(),
+			from: String(data.get('email') ?? '').trim(),
 			message: String(data.get('message') ?? '').trim(),
-		};
+		});
 
-		if (!endpoint) {
-			setStatus(
-				'El formulario todavía no está conectado. Escribinos por Discord y te respondemos.',
-				'error',
-			);
-			return;
+		if (fallbackEl) {
+			fallbackEl.href = mailto;
+			fallbackEl.hidden = false;
 		}
 
-		buttonEl.disabled = true;
-		buttonEl.textContent = 'Enviando...';
-		setStatus('Enviando tu mensaje...');
+		setStatus('Te abrimos el cliente de correo con el mensaje listo para enviar.', 'success');
+		buttonEl.textContent = 'Abriendo correo…';
 
 		try {
-			const response = await fetch(endpoint, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify(payload),
-			});
-
-			if (!response.ok) {
-				throw new Error(`HTTP ${response.status}`);
-			}
-
-			formEl.reset();
-			setStatus('¡Mensaje enviado! Te respondemos a la brevedad.', 'success');
-			buttonEl.textContent = 'Enviado ✔';
-			window.setTimeout(() => {
-				buttonEl.textContent = 'Enviar';
-			}, 3000);
+			window.location.href = mailto;
 		} catch {
-			setStatus('No pudimos enviar el mensaje. Probá de nuevo o escribinos por Discord.', 'error');
-			buttonEl.textContent = 'Enviar';
-		} finally {
-			buttonEl.disabled = false;
+			setStatus('No pudimos abrir el cliente de correo. Usá el enlace de abajo.', 'error');
 		}
+
+		window.setTimeout(() => {
+			buttonEl.textContent = 'Enviar por email';
+		}, 3000);
 	});
 }

@@ -5,6 +5,7 @@ export const SITE = {
 	url: 'https://somospye.org',
 	locale: 'es',
 	author: 'Somos PyE',
+	contactEmail: 'contacto@somospye.org',
 	ogImage: '/og-image.png',
 	ogImageAlt: 'Somos PyE — Programadores y Estudiantes, la comunidad de habla hispana en Discord',
 	ogImageWidth: 1200,

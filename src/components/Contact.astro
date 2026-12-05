@@ -1,7 +1,6 @@
 ---
+import { SITE } from "../config";
 import { DISCORD_INVITE_URL } from "../consts.ts";
-
-const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '').trim();
 
 const inputClasses =
 	"placeholder-(--placeholder) text-white lg:w-[607px] bg-(--bg-3) h-12 px-6 rounded-lg mt-4 text-[16px] focus:outline-none";
@@ -25,7 +24,7 @@ const inputClasses =
     </div>
     <form
         id="contact-form"
-        data-endpoint={contactEndpoint}
+        data-contact-email={SITE.contactEmail}
         class="reveal bg-(--bg-4) px-10 py-15 lg:p-15 lg:pr-7 lg:rounded-l-4xl flex flex-col w-full lg:w-auto
                gap-10 text-white text-2xl drop-shadow-2xl drop-shadow-black"
     >
@@ -68,7 +67,7 @@ const inputClasses =
                 name="message"
                 rows="3"
                 placeholder="Contanos qué tenés en mente"
-                maxlength="2000"
+                maxlength="1500"
                 required></textarea>
         </div>
         <div class="flex flex-col gap-3">
@@ -76,7 +75,7 @@ const inputClasses =
                 id="send-button"
                 type="submit"
                 class="bg-(--bg-2) hover:cursor-pointer text-[20px] text-(--text-1) h-12 rounded-lg font-[Bebas_Neue] font-normal text-2xl disabled:opacity-60 disabled:cursor-not-allowed"
-                >Enviar</button
+                >Enviar por email</button
             >
             <p
                 id="contact-status"
@@ -86,6 +85,12 @@ const inputClasses =
                 data-state="idle"
             >
             </p>
+            <a
+                id="contact-mailto"
+                class="text-sm text-(--text-1) underline"
+                rel="noopener"
+                hidden>Si no se abrió tu cliente de correo, hacé clic acá</a
+            >
             <p class="text-sm text-(--text-2)">
                 ¿Preferís Discord?{" "}
                 <a
@@ -95,6 +100,14 @@ const inputClasses =
                     rel="noopener noreferrer">Escribinos por ahí</a
                 >
             </p>
+            <noscript>
+                <p class="text-sm text-(--text-2)">
+                    Este formulario necesita JavaScript. Escribinos directo a
+                    <a class="underline" href={`mailto:${SITE.contactEmail}`}
+                        >{SITE.contactEmail}</a
+                    >
+                </p>
+            </noscript>
         </div>
     </form>
 </section>
