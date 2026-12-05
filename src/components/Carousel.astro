@@ -20,14 +20,15 @@ const panels: Panel[] = [
         {
             [0, 1].map((copy) => (
                 <div
-                    class="flex shrink-0 gap-10 pr-10"
+                    class="flex shrink-0 items-center gap-7 py-9 pr-7 lg:gap-8 lg:py-10 lg:pr-8"
                     aria-hidden={copy === 1 ? "true" : undefined}
                 >
                     {panels.map((panel) => (
-                        <div class="panel w-[356px] lg:w-[456px] box-border shrink-0 h-[470px] lg:h-[570px] bg-(--bg-4) rounded-3xl flex flex-col justify-end items-start gap-10 p-10 text-3xl text-(--text-2)">
-                            <p class="text-4xl lg:text-6xl w-full wrap-anywhere">
+                        <div class="tick flex w-[280px] shrink-0 items-center gap-5 lg:w-[340px] lg:gap-6">
+                            <p class="tick-text font-[Bebas_Neue] leading-[1.05] text-(--text-1)">
                                 {panel.description}
                             </p>
+                            <span class="tick-sep shrink-0" aria-hidden="true"></span>
                         </div>
                     ))}
                 </div>
@@ -39,6 +40,23 @@ const panels: Panel[] = [
 <style>
     .marquee-track {
         animation: marquee 25s linear infinite;
+    }
+
+    .tick-text {
+        font-size: 32px;
+    }
+
+    .tick-sep {
+        width: 9px;
+        height: 9px;
+        background: var(--border);
+        transform: rotate(45deg);
+    }
+
+    @media (min-width: 1024px) {
+        .tick-text {
+            font-size: 40px;
+        }
     }
 
     @keyframes marquee {
