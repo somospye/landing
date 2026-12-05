@@ -2,7 +2,7 @@ export const SITE = {
 	title: 'Somos PyE — Programadores y Estudiantes',
 	description:
 		'La comunidad más grande de habla hispana para programadores y estudiantes. Aprende, crece y conecta con miles de developers en Discord.',
-	url: 'https://somospye.com',
+	url: 'https://somospye.org',
 	locale: 'es',
 	author: 'Somos PyE',
 	ogImage: '/og-image.svg',
