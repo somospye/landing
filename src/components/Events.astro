@@ -65,7 +65,7 @@ const formatDate = (date: Date) => dateFormat.format(date);
                     </a>
                 )
             }
-            <ul class="flex flex-col">
+            <ul class:list={["flex flex-col", rest.length === 1 ? "lg:self-center" : ""]}>
                 {
                     rest.map((evento) => (
                         <li class="border-b border-white/15 last:border-b-0">
