@@ -1,0 +1,106 @@
+---
+import { getCollection } from "astro:content";
+import EventCalendar from "../../components/EventCalendar.astro";
+import Layout from "../../layouts/Layout.astro";
+
+const eventos = (await getCollection("eventos")).sort(
+	(a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+
+const entries = eventos.map((evento) => ({
+	id: evento.id,
+	title: evento.data.title,
+	date: evento.data.date.toISOString().slice(0, 10),
+	tag: evento.data.tag,
+}));
+
+const cardDateFormat = new Intl.DateTimeFormat("es-AR", {
+	timeZone: "UTC",
+	day: "2-digit",
+	month: "short",
+	year: "numeric",
+});
+
+const formatCardDate = (date: Date) => {
+	const parts = cardDateFormat.formatToParts(date);
+	const part = (type: string) =>
+		parts.find((item) => item.type === type)?.value ?? "";
+	return `${part("day")} ${part("month").replace(".", "")} ${part("year")}`;
+};
+---
+
+<Layout
+    title="Eventos y notas"
+    description="Calendario de encuentros, retos y notas de la comunidad Somos PyE."
+>
+    <section class="w-full bg-(--bg-4)">
+        <div class="mx-auto w-full max-w-[1100px] px-5 py-24 lg:px-15">
+        <a
+            href="/"
+            class="text-sm text-(--text-1) underline underline-offset-4"
+            >Volver al inicio</a
+        >
+        <h1
+            class="mt-10 font-[Bebas_Neue] text-6xl font-normal text-(--text-1) lg:text-8xl"
+        >
+            Eventos y notas
+        </h1>
+        <p class="mt-4 max-w-[60ch] text-lg text-(--text-2)">
+            Calendario de encuentros, retos y notas para seguir aprendiendo en
+            comunidad.
+        </p>
+
+        <div class="mt-12 grid gap-8 lg:grid-cols-[380px_1fr] lg:items-start">
+            <div class="lg:sticky lg:top-6">
+                <EventCalendar entries={entries} />
+            </div>
+
+            <ul class="flex flex-col gap-6">
+                {
+                    eventos.map((evento) => (
+                        <li>
+                            <a
+                                href={`/eventos/${evento.id}/`}
+                                class="group grid gap-5 rounded-3xl bg-(--bg-3) p-5 sm:grid-cols-[220px_1fr] sm:items-center"
+                            >
+                                {evento.data.cover ? (
+                                    <img
+                                        src={evento.data.cover}
+                                        alt=""
+                                        width="1200"
+                                        height="630"
+                                        loading="lazy"
+                                        class="aspect-[16/9] w-full rounded-2xl object-cover"
+                                    />
+                                ) : (
+                                    <div
+                                        class="hidden aspect-[16/9] w-full rounded-2xl bg-(--bg-3) sm:block"
+                                        aria-hidden="true"
+                                    />
+                                )}
+                                <div>
+                                    <span class="text-[11px] uppercase tracking-[0.18em] text-white/60">
+                                        {evento.data.tag} ·{" "}
+                                        {formatCardDate(evento.data.date)}
+                                    </span>
+                                    <h2 class="mt-2 font-[Bebas_Neue] text-3xl text-(--text-1) group-hover:underline lg:text-4xl">
+                                        {evento.data.title}
+                                    </h2>
+                                    <p class="mt-2 max-w-[62ch] text-(--text-2)">
+                                        {evento.data.summary}
+                                    </p>
+                                    {evento.data.location && (
+                                        <span class="mt-3 inline-block text-xs uppercase tracking-[0.16em] text-white/50">
+                                            {evento.data.location}
+                                        </span>
+                                    )}
+                                </div>
+                            </a>
+                        </li>
+                    ))
+                }
+            </ul>
+        </div>
+        </div>
+    </section>
+</Layout>

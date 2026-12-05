@@ -1,0 +1,117 @@
+---
+import { getCollection } from "astro:content";
+
+const eventos = (await getCollection("eventos"))
+	.sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+	.slice(0, 3);
+
+const featured = eventos[0];
+const rest = eventos.slice(1);
+
+const dateFormat = new Intl.DateTimeFormat("es-AR", {
+	timeZone: "UTC",
+	day: "2-digit",
+	month: "short",
+});
+
+const formatDate = (date: Date) => dateFormat.format(date);
+---
+
+<section class="mb-24 w-full bg-(--bg-4) py-24 lg:mb-30 lg:py-30" aria-labelledby="eventos-title">
+    <div class="mx-auto w-full max-w-[1100px] px-5 lg:px-15">
+        <div class="feature-grid grid gap-8">
+            <div class="flex flex-wrap items-end justify-between gap-4 lg:col-span-2">
+                <h2
+                    id="eventos-title"
+                    class="font-[Bebas_Neue] text-6xl font-normal text-(--text-1) lg:text-7xl"
+                >
+                    Eventos y notas
+                </h2>
+                <a
+                    href="/eventos/#calendario"
+                    class="font-[Bebas_Neue] text-2xl text-(--text-1) underline underline-offset-4"
+                    >Ver calendario</a
+                >
+            </div>
+            {
+                featured && (
+                    <a
+                        href={`/eventos/${featured.id}/`}
+                        class="feature group block overflow-hidden rounded-3xl bg-(--bg-4)"
+                    >
+                        {featured.data.cover && (
+                            <img
+                                src={featured.data.cover}
+                                alt=""
+                                width="1200"
+                                height="630"
+                                loading="eager"
+                                class="aspect-[16/9] w-full object-cover"
+                            />
+                        )}
+                        <div class="p-8 lg:p-10">
+                            <div class="flex items-center gap-3 text-[11px] uppercase tracking-[0.18em] text-white/60">
+                                <span>{featured.data.tag}</span>
+                                <span aria-hidden="true">·</span>
+                                <span>{formatDate(featured.data.date)}</span>
+                            </div>
+                            <h3 class="mt-5 font-[Bebas_Neue] text-4xl leading-[1.02] text-(--text-1) group-hover:underline lg:text-6xl">
+                                {featured.data.title}
+                            </h3>
+                            <p class="mt-4 max-w-[46ch] text-(--text-2)">
+                                {featured.data.summary}
+                            </p>
+                        </div>
+                    </a>
+                )
+            }
+            <ul class="flex flex-col">
+                {
+                    rest.map((evento) => (
+                        <li class="border-b border-white/15 last:border-b-0">
+                            <a
+                                href={`/eventos/${evento.id}/`}
+                                class="group flex gap-4 pb-6 pt-6 first:pt-0"
+                            >
+                                {evento.data.cover ? (
+                                    <img
+                                        src={evento.data.cover}
+                                        alt=""
+                                        width="1200"
+                                        height="630"
+                                        loading="lazy"
+                                        class="h-16 w-24 shrink-0 rounded-xl object-cover"
+                                    />
+                                ) : (
+                                    <div
+                                        class="h-16 w-24 shrink-0 rounded-xl bg-(--bg-3)"
+                                        aria-hidden="true"
+                                    />
+                                )}
+                                <div class="min-w-0">
+                                    <span class="text-[11px] uppercase tracking-[0.18em] text-white/60">
+                                        {evento.data.tag} · {formatDate(evento.data.date)}
+                                    </span>
+                                    <h3 class="mt-1 font-[Bebas_Neue] text-3xl text-(--text-1) group-hover:underline">
+                                        {evento.data.title}
+                                    </h3>
+                                    <p class="mt-1 text-(--text-2)">
+                                        {evento.data.summary}
+                                    </p>
+                                </div>
+                            </a>
+                        </li>
+                    ))
+                }
+            </ul>
+        </div>
+    </div>
+</section>
+
+<style>
+    @media (min-width: 1024px) {
+        .feature-grid {
+            grid-template-columns: 1.35fr 1fr;
+        }
+    }
+</style>

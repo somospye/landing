@@ -1,0 +1,351 @@
+---
+interface CalendarEntry {
+	id: string;
+	title: string;
+	date: string; // YYYY-MM-DD (UTC)
+	tag: "Evento" | "Nota";
+}
+
+interface Props {
+	entries: CalendarEntry[];
+}
+
+const { entries } = Astro.props;
+
+const fallbackDate = new Date().toISOString().slice(0, 10);
+const sortedDates = entries.map((entry) => entry.date).sort();
+// Abre en el próximo evento; si no hay futuros, en el último (o en el mes actual).
+const upcomingDate = sortedDates.find((date) => date >= fallbackDate);
+const anchorDate = upcomingDate ?? sortedDates.at(-1) ?? fallbackDate;
+const initial = new Date(`${anchorDate}T00:00:00Z`);
+const initialYear = initial.getUTCFullYear();
+const initialMonth = initial.getUTCMonth() + 1;
+
+const monthLabel = new Intl.DateTimeFormat("es-AR", {
+	month: "long",
+	year: "numeric",
+	timeZone: "UTC",
+}).format(initial);
+
+const weekdays = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+
+const dataJson = JSON.stringify(entries).replace(/</g, "\\u003c");
+---
+
+<div
+    class="rounded-3xl bg-(--bg-3) p-5 sm:p-7"
+    data-calendar
+    data-year={initialYear}
+    data-month={initialMonth}
+>
+    <div class="flex flex-col gap-4">
+        <h2
+            id="calendario"
+            class="font-[Bebas_Neue] text-3xl font-normal text-(--text-1) sm:text-4xl"
+        >
+            Calendario
+        </h2>
+        <div class="flex items-center justify-between gap-2">
+            <button
+                type="button"
+                data-cal-prev
+                aria-label="Mes anterior"
+                class="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-(--text-1) transition-colors hover:bg-white/10"
+            >
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    aria-hidden="true"
+                >
+                    <path
+                        d="M10 3 5 8l5 5"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"></path>
+                </svg>
+            </button>
+            <p
+                data-cal-label
+                class="flex-1 text-center text-xs uppercase tracking-[0.18em] text-(--text-1)"
+            >
+                {monthLabel}
+            </p>
+            <button
+                type="button"
+                data-cal-next
+                aria-label="Mes siguiente"
+                class="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-(--text-1) transition-colors hover:bg-white/10"
+            >
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    aria-hidden="true"
+                >
+                    <path
+                        d="m6 3 5 5-5 5"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <div
+        class="mt-5 grid grid-cols-7 gap-1 text-center text-[11px] uppercase tracking-[0.14em] text-white/50"
+        aria-hidden="true"
+    >
+        {weekdays.map((day) => <span>{day}</span>)}
+    </div>
+    <div
+        data-cal-grid
+        class="mt-2 grid grid-cols-7 gap-1"
+        aria-label="Días con eventos"
+    >
+    </div>
+
+    <div data-cal-list class="mt-4 flex flex-col gap-2" aria-live="polite"></div>
+
+    <noscript>
+        <p class="mt-3 text-sm text-(--text-2)">
+            Activá JavaScript para navegar el calendario. Todas las fechas
+            están en la lista de abajo.
+        </p>
+    </noscript>
+</div>
+
+<script type="application/json" data-cal-data is:inline set:html={dataJson}></script>
+
+<style is:inline>
+    .cal-day,
+    .cal-empty {
+        height: 2.25rem;
+    }
+
+    .cal-day {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9999px;
+        font-size: 0.875rem;
+        color: rgba(255, 255, 255, 0.72);
+        background: transparent;
+        border: 0;
+    }
+
+    .cal-day--event {
+        background: var(--text-1);
+        color: var(--bg-1);
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .cal-day--event:hover,
+    .cal-day--event:focus-visible {
+        outline: 2px solid var(--text-1);
+        outline-offset: 2px;
+    }
+
+    .cal-day--selected {
+        box-shadow: 0 0 0 2px var(--border);
+    }
+
+    .cal-entry {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.65rem 0.9rem;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 0.9rem;
+        color: var(--text-1);
+        font-size: 0.875rem;
+        text-decoration: none;
+    }
+
+    .cal-entry:hover {
+        border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .cal-entry span:first-child {
+        font-weight: 500;
+    }
+
+    .cal-entry span:last-child {
+        font-size: 0.65rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    .cal-month-empty {
+        margin-top: 0.75rem;
+        font-size: 0.875rem;
+        color: var(--text-2);
+    }
+
+    @media (min-width: 640px) {
+        .cal-day,
+        .cal-empty {
+            height: 2.5rem;
+        }
+    }
+</style>
+
+<script>
+	interface CalendarEntry {
+		id: string;
+		title: string;
+		date: string;
+		tag: string;
+	}
+
+	function initCalendar() {
+		const root = document.querySelector<HTMLElement>("[data-calendar]");
+		const dataElement =
+			document.querySelector<HTMLScriptElement>("[data-cal-data]");
+		if (!root || !dataElement) return;
+
+		const entries: CalendarEntry[] = JSON.parse(
+			dataElement.textContent || "[]",
+		);
+
+		const grid = root.querySelector<HTMLElement>("[data-cal-grid]");
+		const label = root.querySelector<HTMLElement>("[data-cal-label]");
+		const list = root.querySelector<HTMLElement>("[data-cal-list]");
+		const prev = root.querySelector<HTMLButtonElement>("[data-cal-prev]");
+		const next = root.querySelector<HTMLButtonElement>("[data-cal-next]");
+		if (!grid || !label || !list || !prev || !next) return;
+
+		const byDate = new Map<string, CalendarEntry[]>();
+		for (const entry of entries) {
+			const key = entry.date.slice(0, 10);
+			const bucket = byDate.get(key) ?? [];
+			bucket.push(entry);
+			byDate.set(key, bucket);
+		}
+
+		let year = Number(root.dataset.year);
+		let month = Number(root.dataset.month);
+
+		const monthFormat = new Intl.DateTimeFormat("es-AR", {
+			month: "long",
+			year: "numeric",
+			timeZone: "UTC",
+		});
+		const dayFormat = new Intl.DateTimeFormat("es-AR", {
+			day: "numeric",
+			month: "long",
+			year: "numeric",
+			timeZone: "UTC",
+		});
+
+		const isoDate = (y: number, m: number, d: number) =>
+			`${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+
+		function renderEntries(dayEntries: CalendarEntry[]) {
+			list.replaceChildren();
+			if (dayEntries.length === 0) {
+				const empty = document.createElement("p");
+				empty.className = "cal-month-empty";
+				empty.textContent = "No hay eventos este mes.";
+				list.append(empty);
+				return;
+			}
+
+			for (const entry of dayEntries) {
+				const link = document.createElement("a");
+				link.href = `/eventos/${entry.id}/`;
+				link.className = "cal-entry";
+
+				const title = document.createElement("span");
+				title.textContent = entry.title;
+
+				const tag = document.createElement("span");
+				tag.textContent = entry.tag;
+
+				link.append(title, tag);
+				list.append(link);
+			}
+		}
+
+		function entriesForMonth(): CalendarEntry[] {
+			const prefix = `${year}-${String(month).padStart(2, "0")}`;
+			return entries.filter((entry) => entry.date.startsWith(prefix));
+		}
+
+		function render() {
+			const first = new Date(Date.UTC(year, month - 1, 1));
+			const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+			const offset = (first.getUTCDay() + 6) % 7; // lunes primero
+
+			label.textContent = monthFormat.format(first);
+			grid.replaceChildren();
+			renderEntries(entriesForMonth());
+
+			for (let index = 0; index < offset; index++) {
+				const spacer = document.createElement("span");
+				spacer.className = "cal-empty";
+				grid.append(spacer);
+			}
+
+			for (let day = 1; day <= daysInMonth; day++) {
+				const key = isoDate(year, month, day);
+				const dayEntries = byDate.get(key) ?? [];
+
+				if (dayEntries.length === 0) {
+					const cell = document.createElement("span");
+					cell.className = "cal-day";
+					cell.textContent = String(day);
+					grid.append(cell);
+					continue;
+				}
+
+				const cell = document.createElement("button");
+				cell.type = "button";
+				cell.className = "cal-day cal-day--event";
+				cell.textContent = String(day);
+				cell.setAttribute(
+					"aria-label",
+					`${dayFormat.format(new Date(`${key}T00:00:00Z`))}: ${dayEntries.length} ${dayEntries.length === 1 ? "entrada" : "entradas"}`,
+				);
+				cell.addEventListener("click", () => {
+					for (const selected of grid.querySelectorAll(
+						".cal-day--selected",
+					)) {
+						selected.classList.remove("cal-day--selected");
+					}
+					cell.classList.add("cal-day--selected");
+					renderEntries(dayEntries);
+				});
+				grid.append(cell);
+			}
+		}
+
+		function shiftMonth(delta: number) {
+			const shifted = new Date(Date.UTC(year, month - 1 + delta, 1));
+			year = shifted.getUTCFullYear();
+			month = shifted.getUTCMonth() + 1;
+			render();
+		}
+
+		prev.addEventListener("click", () => shiftMonth(-1));
+		next.addEventListener("click", () => shiftMonth(1));
+
+		render();
+	}
+
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", initCalendar, {
+			once: true,
+		});
+	} else {
+		initCalendar();
+	}
+</script>

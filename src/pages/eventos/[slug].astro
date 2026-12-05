@@ -1,0 +1,105 @@
+---
+import { getCollection, render } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+
+export async function getStaticPaths() {
+	const eventos = await getCollection("eventos");
+	return eventos.map((evento) => ({
+		params: { slug: evento.id },
+		props: { evento },
+	}));
+}
+
+const { evento } = Astro.props;
+const { Content } = await render(evento);
+
+const dateFormat = new Intl.DateTimeFormat("es-AR", {
+	day: "2-digit",
+	month: "long",
+	year: "numeric",
+	timeZone: "UTC",
+});
+---
+
+<Layout title={evento.data.title} description={evento.data.summary}>
+    <div class="w-full bg-(--bg-4)">
+        <article class="mx-auto w-full max-w-[820px] px-5 py-24 text-(--text-2)">
+        <a
+            href="/eventos/"
+            class="text-sm text-(--text-1) underline underline-offset-4"
+            >Volver a eventos</a
+        >
+        {
+            evento.data.cover && (
+                <img
+                    src={evento.data.cover}
+                    alt=""
+                    width="1200"
+                    height="630"
+                    class="mt-8 aspect-[16/9] w-full rounded-3xl object-cover"
+                />
+            )
+        }
+        <p
+            class="mt-8 text-[11px] uppercase tracking-[0.18em] text-white/60"
+        >
+            {evento.data.tag} · {dateFormat.format(evento.data.date)}
+            {evento.data.location && <> · {evento.data.location}</>}
+        </p>
+        <h1
+            class="mt-4 font-[Bebas_Neue] text-5xl font-normal text-(--text-1) lg:text-7xl"
+        >
+            {evento.data.title}
+        </h1>
+        <p class="mt-6 max-w-[62ch] text-lg text-(--text-2)">
+            {evento.data.summary}
+        </p>
+        <div class="contenido mt-10">
+            <Content />
+        </div>
+        </article>
+    </div>
+</Layout>
+
+<style>
+    .contenido :global(p) {
+        margin: 1.25rem 0;
+        font-size: 1.125rem;
+        line-height: 1.75;
+    }
+
+    .contenido :global(h2) {
+        margin: 2.5rem 0 0.75rem;
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 2rem;
+        font-weight: 400;
+        color: var(--text-1);
+    }
+
+    .contenido :global(ul),
+    .contenido :global(ol) {
+        margin: 1.25rem 0;
+        padding-left: 1.5rem;
+        line-height: 1.75;
+    }
+
+    .contenido :global(li) {
+        margin: 0.5rem 0;
+    }
+
+    .contenido :global(a) {
+        color: var(--text-1);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .contenido :global(img) {
+        margin: 1.5rem 0;
+        width: 100%;
+        border-radius: 1rem;
+    }
+
+    .contenido :global(strong) {
+        color: var(--text-1);
+    }
+</style>
