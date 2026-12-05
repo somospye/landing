@@ -1,13 +1,11 @@
 ---
 import Logo from "../assets/logo.svg";
-
-const DISABLE_COVER = false;
 ---
 
 <section
     id="cover"
-    class={"fixed w-screen h-screen bg-(--bg-3) top-0 left-0 z-102 flex justify-center items-center pointer-events-none" +
-        (DISABLE_COVER ? " hidden" : "")}
+    class="fixed inset-0 bg-(--bg-3) z-102 flex justify-center items-center pointer-events-none"
+    aria-hidden="true"
 >
     <Logo
         id="logo"
@@ -19,6 +17,15 @@ const DISABLE_COVER = false;
         >PyE</span
     >
 </section>
+
+<noscript>
+    <style>
+        #cover {
+            display: none;
+        }
+    </style>
+</noscript>
+
 <style>
     @keyframes text-fade {
         70% {
@@ -55,121 +62,129 @@ const DISABLE_COVER = false;
         animation: text-fade 0.45s cubic-bezier(0.85, -0.81, 0.67, 0.7) 0.2s
             forwards;
     }
+
+    @media (prefers-reduced-motion: reduce) {
+        .animation-logo,
+        .animation-text {
+            animation: none;
+            opacity: 1;
+            transform: none;
+        }
+    }
 </style>
-{
-    DISABLE_COVER
-        ? ""
-        : (
+
 <script>
-    window.scrollTo(0, 0);
+    function initCover() {
+        const cover = document.getElementById("cover");
+        if (!cover) return;
 
-    document.addEventListener("DOMContentLoaded", () => {
-        async function startFade() {
-            function hide(element: HTMLElement) {
-                element.style.display = "none";
-            }
+        const hideCover = () => {
+            cover.style.display = "none";
+        };
 
-            function getPosition(element: HTMLElement): {
-                top: number;
-                left: number;
-                width: number;
-                height: number;
-            } {
-                const rect = element.getBoundingClientRect();
-                return {
-                    top: rect.top + window.scrollY,
-                    left: rect.left + window.scrollX,
-                    width: rect.width,
-                    height: rect.height,
-                };
-            }
-
-            const cover = document.getElementById("cover");
-            const logo = document.getElementById("logo");
-            const text = document.getElementById("text");
-            const targetLogo = document.querySelector(
-                'svg[data-target="logo"]',
-            ) as HTMLElement;
-
-            if (!cover || !logo || !text || !targetLogo) return;
-
-            hide(text);
-
-            const coverRect = {
-                top: window.scrollY,
-                left: window.scrollX,
-                width: window.innerWidth,
-                height: window.innerHeight,
-            };
-            const coverRadius = Math.sqrt(
-                Math.pow(coverRect.left + coverRect.width, 2) +
-                    Math.pow(coverRect.top + coverRect.height, 2),
-            );
-
-            // Make logo free-floating
-            const logoRect = getPosition(logo);
-            logo.parentElement!.removeChild(logo);
-            document.body.appendChild(logo);
-            logo.style.position = "absolute";
-            logo.style.top = `${logoRect.top}px`;
-            logo.style.left = `${logoRect.left}px`;
-            logo.style.animation = "none";
-            logo.style.transition = "none";
-            logo.style.opacity = "1";
-            logo.style.zIndex = "103";
-
-            hide(cover);
-
-            // Move logo to target position
-            const targetRect = targetLogo.getBoundingClientRect();
-            logo.style.transition =
-                "all 0.7s ease-in-out";
-            logo.style.top = `${targetRect.top}px`;
-            logo.style.left = `${targetRect.left}px`;
-            logo.style.width = `${targetRect.width}px`;
-            logo.style.height = `${targetRect.height}px`;
-            logo.style.transitionTimingFunction =
-                "cubic-bezier(.88,-0.55,.43,.99)";
-
-            // create a full cover to make a circle effect closing around the logo
-            const coverCenter = {
-                x: targetRect.left + targetRect.width / 2 + window.scrollX,
-                y: targetRect.top + targetRect.height / 2 + window.scrollY,
-            };
-
-            const fullCover = document.createElement("div");
-            fullCover.style.position = "absolute";
-            fullCover.style.top = `${coverCenter.y - coverRadius}px`;
-            fullCover.style.left = `${coverCenter.x - coverRadius}px`;
-            fullCover.style.width = `${coverRadius * 2}px`;
-            fullCover.style.height = `${coverRadius * 2}px`;
-            fullCover.style.zIndex = "102";
-            fullCover.style.backgroundColor = getComputedStyle(
-                document.documentElement,
-            ).getPropertyValue("--bg-3");
-            fullCover.style.borderRadius = "50%";
-            fullCover.style.transform = "scale(1)";
-            fullCover.style.transition = "transform 0.5s ease-in-out";
-            fullCover.style.transitionTimingFunction =
-                "cubic-bezier(.63,-0.82,.69,.73)";
-
-            setTimeout(() => {
-                fullCover.style.transform = "scale(0)";
-                document.body.classList.remove("overflow-y-hidden");
-
-                setTimeout(() => {
-                    logo.parentElement!.removeChild(logo);
-                    fullCover.parentElement!.removeChild(fullCover);
-                }, 1000);
-            }, 250);
-
-            document.body.appendChild(fullCover);
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            hideCover();
+            return;
         }
 
-        setTimeout(async () => {
-            await startFade();
+        const logo = document.getElementById("logo");
+        const text = document.getElementById("text");
+        const targetLogo = document.querySelector<SVGSVGElement>(
+            'svg[data-target="logo"]',
+        );
+
+        if (!logo || !text || !targetLogo) {
+            hideCover();
+            return;
+        }
+
+        function position(element: Element) {
+            const rect = element.getBoundingClientRect();
+            return {
+                top: rect.top + window.scrollY,
+                left: rect.left + window.scrollX,
+                width: rect.width,
+                height: rect.height,
+            };
+        }
+
+        function animate() {
+            const logoPosition = position(logo as SVGSVGElement);
+            const targetPosition = position(targetLogo as SVGSVGElement);
+
+            text!.style.display = "none";
+
+            logo!.remove();
+            document.body.appendChild(logo as SVGSVGElement);
+            Object.assign((logo as SVGSVGElement).style, {
+                position: "absolute",
+                top: `${logoPosition.top}px`,
+                left: `${logoPosition.left}px`,
+                width: `${logoPosition.width}px`,
+                height: `${logoPosition.height}px`,
+                animation: "none",
+                transition: "none",
+                opacity: "1",
+                zIndex: "103",
+            });
+
+            hideCover();
+
+            (logo as SVGSVGElement).style.transition =
+                "top 0.7s ease-in-out, left 0.7s ease-in-out, width 0.7s ease-in-out, height 0.7s ease-in-out";
+            (logo as SVGSVGElement).style.transitionTimingFunction =
+                "cubic-bezier(.88,-0.55,.43,.99)";
+            (logo as SVGSVGElement).style.top = `${targetPosition.top}px`;
+            (logo as SVGSVGElement).style.left = `${targetPosition.left}px`;
+            (logo as SVGSVGElement).style.width = `${targetPosition.width}px`;
+            (logo as SVGSVGElement).style.height = `${targetPosition.height}px`;
+
+            const center = {
+                x: targetPosition.left + targetPosition.width / 2,
+                y: targetPosition.top + targetPosition.height / 2,
+            };
+            const radius = Math.hypot(window.innerWidth, window.innerHeight);
+
+            const fullCover = document.createElement("div");
+            Object.assign(fullCover.style, {
+                position: "absolute",
+                top: `${center.y - radius}px`,
+                left: `${center.x - radius}px`,
+                width: `${radius * 2}px`,
+                height: `${radius * 2}px`,
+                zIndex: "102",
+                backgroundColor: getComputedStyle(
+                    document.documentElement,
+                ).getPropertyValue("--bg-3"),
+                borderRadius: "50%",
+                transform: "scale(1)",
+                transition: "transform 0.5s ease-in-out",
+                transitionTimingFunction: "cubic-bezier(.63,-0.82,.69,.73)",
+            });
+            document.body.appendChild(fullCover);
+
+            window.setTimeout(() => {
+                fullCover.style.transform = "scale(0)";
+
+                window.setTimeout(() => {
+                    logo?.remove();
+                    fullCover.remove();
+                }, 1000);
+            }, 250);
+        }
+
+        window.setTimeout(() => {
+            try {
+                animate();
+            } catch {
+                hideCover();
+            }
         }, 1200);
-    });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initCover, { once: true });
+    } else {
+        initCover();
+    }
 </script>
-        )
-}
