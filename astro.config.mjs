@@ -7,6 +7,8 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
 	// Dominio propio servido por GitHub Pages (ver public/CNAME).
 	site: 'https://somospye.org',
+	// La dev toolbar se superpone con la barra de Impeccable Live.
+	devToolbar: { enabled: false },
 	integrations: [sitemap()],
 	vite: {
 		plugins: [tailwindcss()],
