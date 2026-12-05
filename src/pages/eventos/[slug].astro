@@ -22,11 +22,11 @@ const dateFormat = new Intl.DateTimeFormat("es-AR", {
 ---
 
 <Layout title={evento.data.title} description={evento.data.summary}>
-    <div class="w-full bg-(--bg-4)">
-        <article class="mx-auto w-full max-w-[820px] px-5 py-24 text-(--text-2)">
+    <div class="w-full bg-[var(--ev-paper)]" style="--ev-paper:#f7f9fc;--ev-card:#ffffff;--ev-ink:#101820;--ev-soft:#39434e;--ev-meta:#647686;--ev-line:#d9e6f2;--ev-accent:#0073c2;--ev-celeste:#008bf9;">
+        <article class="mx-auto w-full max-w-[820px] px-5 py-24 text-[var(--ev-soft)]">
         <a
             href="/eventos/"
-            class="text-sm text-(--text-1) underline underline-offset-4"
+            class="text-sm text-[var(--ev-accent)] underline underline-offset-4"
             >Volver a eventos</a
         >
         {
@@ -41,17 +41,17 @@ const dateFormat = new Intl.DateTimeFormat("es-AR", {
             )
         }
         <p
-            class="mt-8 text-[11px] uppercase tracking-[0.18em] text-white/60"
+            class="mt-8 text-[11px] uppercase tracking-[0.18em] text-[var(--ev-accent)]"
         >
             {evento.data.tag} · {dateFormat.format(evento.data.date)}
             {evento.data.location && <> · {evento.data.location}</>}
         </p>
         <h1
-            class="mt-4 font-[Bebas_Neue] text-5xl font-normal text-(--text-1) lg:text-7xl"
+            class="mt-4 font-[Bebas_Neue] text-5xl font-normal text-[var(--ev-ink)] lg:text-7xl"
         >
             {evento.data.title}
         </h1>
-        <p class="mt-6 max-w-[62ch] text-lg text-(--text-2)">
+        <p class="mt-6 max-w-[62ch] text-lg text-[var(--ev-soft)]">
             {evento.data.summary}
         </p>
         <div class="contenido mt-10">
@@ -73,7 +73,7 @@ const dateFormat = new Intl.DateTimeFormat("es-AR", {
         font-family: "Bebas Neue", sans-serif;
         font-size: 2rem;
         font-weight: 400;
-        color: var(--text-1);
+        color: var(--ev-ink);
     }
 
     .contenido :global(ul),
@@ -88,7 +88,7 @@ const dateFormat = new Intl.DateTimeFormat("es-AR", {
     }
 
     .contenido :global(a) {
-        color: var(--text-1);
+        color: var(--ev-accent);
         text-decoration: underline;
         text-underline-offset: 3px;
     }
@@ -100,6 +100,6 @@ const dateFormat = new Intl.DateTimeFormat("es-AR", {
     }
 
     .contenido :global(strong) {
-        color: var(--text-1);
+        color: var(--ev-ink);
     }
 </style>
