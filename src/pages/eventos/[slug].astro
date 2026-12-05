@@ -40,37 +40,33 @@ const shortDateFormat = new Intl.DateTimeFormat("es-AR", {
 <Layout title={evento.data.title} description={evento.data.summary}>
     <div class="w-full bg-[var(--ev-paper)]" style="--ev-paper:#f7f9fc;--ev-card:#ffffff;--ev-ink:#101820;--ev-soft:#39434e;--ev-meta:#647686;--ev-line:#d9e6f2;--ev-accent:#0073c2;--ev-celeste:#008bf9;">
         <article>
-        <header
-            class:list={[
-                "relative isolate overflow-hidden",
-                evento.data.cover ? "bg-[#0b1220]" : "hero-fallback",
-            ]}
-        >
-            {
-                evento.data.cover && (
-                    <img
-                        src={evento.data.cover}
-                        alt=""
-                        width="1200"
-                        height="630"
-                        class="absolute inset-0 h-full w-full object-cover object-center"
-                    />
-                )
-            }
-            <div class="hero-scrim absolute inset-0" aria-hidden="true"></div>
+        <header class="mx-auto w-full max-w-[1200px] px-5 pt-8">
             <div
-                class="relative mx-auto flex min-h-[360px] w-full max-w-[1200px] flex-col justify-end px-5 pb-10 pt-28 lg:min-h-[460px] lg:pb-14"
+                class:list={[
+                    "relative overflow-hidden rounded-3xl",
+                    evento.data.cover ? "bg-[#0b1220]" : "hero-fallback",
+                ]}
             >
-                <span
-                    class="text-[11px] uppercase tracking-[0.18em] text-[#9fd8ff]"
-                >
-                    {evento.data.tag} · {dateFormat.format(evento.data.date)}
-                </span>
-                <h1
-                    class="mt-3 max-w-[20ch] font-[Bebas_Neue] text-5xl font-normal leading-[0.95] text-white lg:text-8xl"
-                >
-                    {evento.data.title}
-                </h1>
+                {
+                    evento.data.cover && (
+                        <img
+                            src={evento.data.cover}
+                            alt=""
+                            width="1200"
+                            height="630"
+                            class="absolute inset-0 h-full w-full object-cover"
+                        />
+                    )
+                }
+                <div class="hero-scrim absolute inset-0" aria-hidden="true"></div>
+                <div class="relative flex min-h-[340px] flex-col justify-end p-6 sm:aspect-[16/9] sm:min-h-0 sm:p-10 lg:p-12">
+                    <span class="text-[11px] uppercase tracking-[0.18em] text-[#9fd8ff]">
+                        {evento.data.tag} · {dateFormat.format(evento.data.date)}
+                    </span>
+                    <h1 class="mt-3 max-w-[20ch] font-[Bebas_Neue] text-4xl font-normal leading-[0.95] text-white sm:text-5xl lg:text-7xl">
+                        {evento.data.title}
+                    </h1>
+                </div>
             </div>
         </header>
 
@@ -183,9 +179,10 @@ const shortDateFormat = new Intl.DateTimeFormat("es-AR", {
     .hero-scrim {
         background: linear-gradient(
             180deg,
-            rgba(8, 14, 24, 0.12) 0%,
-            rgba(8, 14, 24, 0.38) 45%,
-            rgba(8, 14, 24, 0.9) 100%
+            rgba(8, 14, 24, 0) 0%,
+            rgba(8, 14, 24, 0.04) 45%,
+            rgba(8, 14, 24, 0.62) 78%,
+            rgba(8, 14, 24, 0.92) 100%
         );
     }
 
