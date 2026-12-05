@@ -4,347 +4,370 @@ import Decoration from "./Circle.astro";
 ---
 
 <section
-	class="relative flex flex-col xl:flex-row justify-between items-center xl:pl-15 pt-25 pb-45 2xl:pt-35 2xl:pb-70"
+    class="relative flex flex-col xl:flex-row justify-between items-center xl:pl-15 pt-25 pb-45 2xl:pt-35 2xl:pb-70"
+    aria-labelledby="hero-title"
 >
-	<div class="absolute right-240 h-[854px] -z-10">
-		<Decoration height="100%" />
-	</div>
-	<div class="reveal flex flex-col gap-6 2xl:w-[487px] px-10">
-		<span class="text-2xl text-(--text-2)">Comunidad</span>
-		<span>
-			<span
-				class="font-[Bebas_Neue] text-(--text-1) lg:text-8xl text-6xl"
-			>
-				Programadores y Estudiantes
-			</span>
-		</span>
-		<span class="text-[20px] text-(--text-2)"
-			>¡Únete a nuestra comunidad y conecta con otros entusiastas de la
-			tecnología!</span
-		>
-		<a
-			class="cursor-pointer w-[230px] py-2.5 text-center text-white bg-(--bg-1) rounded-lg text-2xl font-[Bebas_Neue]"
-			href={DISCORD_INVITE_URL}>Unirme</a
-		>
-		<div class="flex items-center gap-2 text-(--text-1) pl-5">
-			<span class="relative flex size-2">
-				<span
-					class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#19e64c] opacity-75"
-				></span>
-				<span
-					class="relative inline-flex m-auto size-1.5 rounded-full bg-[#19e64c]"
-				></span>
-			</span>
-			<span id="online-count">0</span> personas online
-		</div>
-	</div>
-	<div
-		id="console-container"
-		class="reveal flex-col w-[874px] h-[552px] bg-(--bg-4) drop-shadow-2xl drop-shadow-black rounded-xl rounded-r-none
-		hidden 2xl:flex"
-	>
-		<div
-			class="w-full px-4 py-2 flex gap-2 bg-linear-to-r from-[#545454] to-[#1A1A1A] rounded-t-xl"
-		>
-			<div class="w-3.5 h-3.5 bg-[#FF6060] rounded-full"></div>
-			<div class="w-3.5 h-3.5 bg-[#FFB560] rounded-full"></div>
-			<div class="w-3.5 h-3.5 bg-[#9AFF60] rounded-full"></div>
-		</div>
-		<div
-			class="grow p-3 bg-(--bg-4) text-white flex flex-col text-[16px] font-mono gap-1 overflow-y-auto"
-		>
-			<span id="console"></span>
-		</div>
-	</div>
+    <div class="absolute right-240 h-[854px] -z-10" aria-hidden="true">
+        <Decoration />
+    </div>
+    <div class="reveal flex flex-col gap-6 2xl:w-[487px] px-10">
+        <span class="text-2xl text-(--text-2)">Comunidad</span>
+        <h1
+            id="hero-title"
+            class="font-[Bebas_Neue] text-(--text-1) lg:text-8xl text-6xl"
+        >
+            Programadores y Estudiantes
+        </h1>
+        <p class="text-[20px] text-(--text-2)">
+            ¡Únete a nuestra comunidad y conecta con otros entusiastas de la
+            tecnología!
+        </p>
+        <a
+            class="cursor-pointer w-[230px] py-2.5 text-center text-white bg-(--bg-1) rounded-lg text-2xl font-[Bebas_Neue]"
+            href={DISCORD_INVITE_URL}
+            target="_blank"
+            rel="noopener noreferrer">Unirme</a
+        >
+        <div class="flex items-center gap-2 text-(--text-1) pl-5">
+            <span class="relative flex size-2" aria-hidden="true">
+                <span
+                    class="absolute inline-flex h-full w-full animate-ping motion-reduce:animate-none rounded-full bg-[#19e64c] opacity-75"
+                ></span>
+                <span
+                    class="relative inline-flex m-auto size-1.5 rounded-full bg-[#19e64c]"
+                ></span>
+            </span>
+            <span id="online-label" hidden>
+                <span id="online-count">0</span> personas online
+            </span>
+        </div>
+    </div>
+    <div
+        id="console-container"
+        class="reveal flex-col w-[874px] h-[552px] bg-(--bg-4) drop-shadow-2xl drop-shadow-black rounded-xl rounded-r-none
+        hidden 2xl:flex"
+        role="region"
+        aria-label="Terminal interactiva de demostración"
+    >
+        <div
+            class="w-full px-4 py-2 flex gap-2 bg-linear-to-r from-[#545454] to-[#1A1A1A] rounded-t-xl"
+            aria-hidden="true"
+        >
+            <div class="w-3.5 h-3.5 bg-[#FF6060] rounded-full"></div>
+            <div class="w-3.5 h-3.5 bg-[#FFB560] rounded-full"></div>
+            <div class="w-3.5 h-3.5 bg-[#9AFF60] rounded-full"></div>
+        </div>
+        <div
+            class="grow p-3 bg-(--bg-4) text-white flex flex-col text-[16px] font-mono gap-1 overflow-y-auto"
+        >
+            <span id="console"></span>
+        </div>
+    </div>
 </section>
 
-<style>
-	@keyframes animate-blink {
-		0%,
-		100% {
-			opacity: 1;
-		}
-		50% {
-			opacity: 0;
-		}
-	}
-
-	.animate-blink {
-		animation: animate-blink 1s infinite;
-	}
-</style>
-
 <script>
-	async function console(discordData: any, stopSpinner: Function) {
-		const consoleElement = document.getElementById("console");
-		if (!consoleElement) return;
+    interface DiscordWidget {
+        presence_count?: number;
+        members?: Array<{ username?: string }>;
+        channels?: Array<{ name?: string }>;
+    }
 
-		if (
-			!discordData &&
-			discordData.members === undefined &&
-			discordData.presence_count === undefined &&
-			discordData.channels === undefined
-		) {
-			await write("Error al cargar los datos de la comunidad.");
-			return;
-		}
+    const WIDGET_URL =
+        "https://discord.com/api/guilds/768278151435386900/widget.json";
+    const WIDGET_TIMEOUT_MS = 8000;
+    const TYPING_DELAY_MS = 5;
 
-		async function spinner(duration: number) {
-			const spinnerElement = document.createElement("span");
-			const spinnerChars = ["|", "/", "—", "\\"];
-			let i = 0;
-			const interval = setInterval(() => {
-				spinnerElement.textContent =
-					spinnerChars[i % spinnerChars.length];
-				i++;
-			}, 100);
-			spinnerElement.textContent = spinnerChars[0];
-			consoleElement.appendChild(spinnerElement);
-			scrollToBottom();
-			await new Promise((resolve) => setTimeout(resolve, duration));
-			clearInterval(interval);
-			consoleElement.removeChild(spinnerElement);
-		}
+    function initHero() {
+        const consoleElement = document.getElementById("console");
+        const consoleContainer = document.getElementById("console-container");
+        const onlineCountElement = document.getElementById("online-count");
+        const onlineLabel = document.getElementById("online-label");
 
-		async function clear() {
-			consoleElement.innerHTML = "";
-		}
+        if (!consoleElement) return;
 
-		function scrollToBottom() {
-			consoleElement.parentElement.scrollTo({
-				behavior: "smooth",
-				top: consoleElement.scrollHeight,
-			});
-		}
+        const prefersReducedMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+        ).matches;
+        const consoleIsVisible =
+            consoleContainer !== null && consoleContainer.getClientRects().length > 0;
 
-		async function newLine() {
-			const br = document.createElement("br");
-			consoleElement.appendChild(br);
-		}
+        function scrollToBottom() {
+            const scroller = consoleElement?.parentElement;
+            if (!scroller) return;
+            scroller.scrollTo({
+                top: scroller.scrollHeight,
+                behavior: prefersReducedMotion ? "auto" : "smooth",
+            });
+        }
 
-		async function write(line: string, delay = 5) {
-			const lineElement = document.createElement("span");
-			consoleElement.appendChild(lineElement);
-			scrollToBottom();
-			lineElement.textContent = " ";
-			for (let i = 0; i < line.length; i++) {
-				if (line[i] == "\n") {
-					await newLine();
-					scrollToBottom();
-					continue;
-				}
-				lineElement.textContent += line[i];
-				if (delay > 0) {
-					await wait(delay);
-				}
-				scrollToBottom();
-			}
-		}
+        function wait(ms: number) {
+            return new Promise((resolve) => setTimeout(resolve, ms));
+        }
 
-		async function input(): Promise<String> {
-			const inputElement = document.createElement("input");
-			inputElement.style.background = "transparent";
-			inputElement.style.border = "none";
-			inputElement.style.color = "white";
-			inputElement.style.outline = "none";
-			consoleElement.appendChild(inputElement);
+        function newLine() {
+            consoleElement.appendChild(document.createElement("br"));
+        }
 
-			return new Promise<String>((resolve) => {
-				inputElement.addEventListener("keydown", (event) => {
-					if (event.key === "Enter") {
-						const value = inputElement.value;
-						inputElement.disabled = true;
-						const valueElement = document.createElement("span");
-						valueElement.textContent = value + "\n";
-						consoleElement.replaceChild(valueElement, inputElement);
-						scrollToBottom();
-						resolve(value);
-					}
-				});
-			});
-		}
+        async function write(line: string, delay = TYPING_DELAY_MS) {
+            if (!consoleElement) return;
 
-		async function wait(ms: number) {
-			return new Promise((resolve) => setTimeout(resolve, ms));
-		}
+            const lineElement = document.createElement("span");
+            consoleElement.appendChild(lineElement);
+            scrollToBottom();
 
-		await wait(3000);
-		stopSpinner();
+            for (const character of line) {
+                if (character === "\n") {
+                    newLine();
+                    scrollToBottom();
+                    continue;
+                }
+                lineElement.textContent += character;
+                if (delay > 0) await wait(delay);
+                scrollToBottom();
+            }
+        }
 
-		await write("Cargando datos de la comunidad...");
-		await spinner(1500);
-		await clear();
+        function appendLink(href: string, label: string) {
+            const link = document.createElement("a");
+            link.href = href;
+            link.textContent = label;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.className = "text-[#19e64c] underline";
+            consoleElement.appendChild(link);
+            scrollToBottom();
+        }
 
-		await write("Cargando canales de voz...");
-		await spinner(1000);
-		await newLine();
-		await write(`Canales cargados: ${discordData.channels.length}\n`);
+        async function spinner(duration: number) {
+            const spinnerElement = document.createElement("span");
+            const spinnerChars = ["|", "/", "—", "\\"];
+            let index = 0;
+            const interval = setInterval(() => {
+                spinnerElement.textContent =
+                    spinnerChars[index % spinnerChars.length];
+                index++;
+            }, 100);
+            spinnerElement.textContent = spinnerChars[0];
+            consoleElement.appendChild(spinnerElement);
+            scrollToBottom();
+            await wait(duration);
+            clearInterval(interval);
+            spinnerElement.remove();
+        }
 
-		for (const channel of discordData.channels) {
-			await write(`  - #${channel.name}\n`, 0);
-			await wait(10);
-		}
-		await newLine();
+        function startInfiniteSpinner(): () => void {
+            const spinnerElement = document.createElement("span");
+            consoleElement.appendChild(spinnerElement);
 
-		await write("Cargando miembros...");
-		await spinner(1500);
-		await newLine();
-		await write(`Miembros cargados: ${discordData.members.length}\n`);
-		for (const member of discordData.members) {
-			await write(`  - ${member.username}\n`, 0);
-			await wait(10);
-		}
-		await newLine();
-		await write("Finalizando...");
-		await spinner(1000);
-		await newLine();
-		await newLine();
-		await write(
-			`Bienvenido a PyE! Actualmente hay ${discordData.presence_count} personas en línea.\n`,
-		);
+            const spinnerChars = ["|", "/", "—", "\\"];
+            let index = 0;
+            const interval = setInterval(() => {
+                spinnerElement.textContent =
+                    spinnerChars[index % spinnerChars.length];
+                index++;
+            }, 100);
 
-		do {
-			await write("¿Quieres unirte a nosotros?: Si(S) No(N) ");
-			const response = await input();
+            return () => {
+                clearInterval(interval);
+                spinnerElement.remove();
+            };
+        }
 
-			if (
-				response.toLowerCase() === "s" ||
-				response.toLowerCase() === "si"
-			) {
-				await newLine();
-				await write("Procesando tu solicitud de unión...");
-				await spinner(1500);
-				await newLine();
-				await write("¡Listo!\n");
-				await write(
-					"Serás redirigido a nuestro servidor de Discord en breve...",
-				);
-				await spinner(2500);
-				await newLine();
-				await write("¡Bienvenido a la comunidad!\n");
-				window.open("https://discord.gg/programacion", "_blank");
-				break;
-			} else if (
-				response.toLowerCase() === "n" ||
-				response.toLowerCase() === "no"
-			) {
-				await newLine();
-				await write("No hay problema :c\n");
-				await write("¡Que tengas un buen día!\n");
-				await write(
-					"Recuerda que siempre eres bienvenido a unirte más tarde.\n",
-				);
-				break;
-			} else {
-				await newLine();
-				await write("No pude entender tu respuesta.\n");
-				await write("Por favor, intenta nuevamente.\n");
-			}
-		} while (true);
-	}
+        function input(): Promise<string> {
+            const inputElement = document.createElement("input");
+            inputElement.setAttribute("aria-label", "Respuesta");
+            inputElement.autocomplete = "off";
+            inputElement.style.background = "transparent";
+            inputElement.style.border = "none";
+            inputElement.style.color = "white";
+            inputElement.style.outline = "none";
+            inputElement.style.font = "inherit";
+            consoleElement.appendChild(inputElement);
+            inputElement.focus();
 
-	document.addEventListener("DOMContentLoaded", () => {
-		const timeElement = document.getElementById("current-time");
+            return new Promise<string>((resolve) => {
+                inputElement.addEventListener("keydown", (event) => {
+                    if (event.key !== "Enter") return;
 
-		function updateTime() {
-			const now = new Date();
-			const formattedTime = now.toLocaleString("es-AR", {
-				day: "2-digit",
-				month: "2-digit",
-				year: "numeric",
-				hour: "2-digit",
-				minute: "2-digit",
-				second: "2-digit",
-				hour12: true,
-			});
-			if (timeElement) {
-				timeElement.textContent = formattedTime;
-			}
-		}
+                    const value = inputElement.value;
+                    inputElement.disabled = true;
+                    const valueElement = document.createElement("span");
+                    valueElement.textContent = `${value}\n`;
+                    consoleElement.replaceChild(valueElement, inputElement);
+                    scrollToBottom();
+                    resolve(value);
+                });
+            });
+        }
 
-		updateTime();
+        function showOnlineCount(to: number) {
+            if (onlineLabel) onlineLabel.hidden = false;
+            startCount(to);
+        }
 
-		/// Active count from Discord API
+        function startCount(to: number) {
+            if (!onlineCountElement) return;
 
-		const onlineCountElement = document.getElementById("online-count");
+            if (prefersReducedMotion) {
+                onlineCountElement.textContent = String(to);
+                return;
+            }
 
-		const intervalTime = 10;
+            const duration = 1200;
+            const startTime = performance.now();
+            const easeInOut = (t: number) =>
+                t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
 
-		function startCount(to = 0) {
-			const from = 0;
-			const duration = 2000; // Duración total de la animación en ms
+            const step = (now: number) => {
+                const progress = Math.min((now - startTime) / duration, 1);
+                const current = Math.round(to * easeInOut(progress));
+                onlineCountElement.textContent = String(current);
+                if (progress < 1) requestAnimationFrame(step);
+            };
 
-			const lerp = (start: number, end: number, t: number) => {
-				return start + (end - start) * t;
-			};
+            requestAnimationFrame(step);
+        }
 
-			const easeInOut = (t: number) => {
-				return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
-			};
+        function isValidWidget(data: DiscordWidget | null): data is DiscordWidget {
+            return data !== null && typeof data === "object";
+        }
 
-			const startTime = Date.now();
+        async function loadWidget(): Promise<DiscordWidget | null> {
+            const controller = new AbortController();
+            const timeout = setTimeout(
+                () => controller.abort(),
+                WIDGET_TIMEOUT_MS,
+            );
 
-			const interval = setInterval(() => {
-				const currentTime = Math.min(Date.now() - startTime, duration);
-				const t = currentTime / duration;
-				const currentCount = Math.floor(lerp(from, to, easeInOut(t)));
-				if (onlineCountElement) {
-					onlineCountElement.textContent = currentCount.toString();
-				}
-				if (currentTime >= duration) {
-					clearInterval(interval);
-				}
-			}, intervalTime);
-		}
+            try {
+                const response = await fetch(WIDGET_URL, {
+                    signal: controller.signal,
+                    headers: { Accept: "application/json" },
+                });
+                if (!response.ok) return null;
+                return (await response.json()) as DiscordWidget;
+            } catch {
+                return null;
+            } finally {
+                clearTimeout(timeout);
+            }
+        }
 
-		function infiniteSpinner(): Function {
-			const console = document.getElementById("console");
-			if (!console) return () => {};
+        async function runConsole(data: DiscordWidget) {
+            const channels = Array.isArray(data.channels) ? data.channels : [];
+            const members = Array.isArray(data.members) ? data.members : [];
+            const presenceCount =
+                typeof data.presence_count === "number"
+                    ? data.presence_count
+                    : 0;
 
-			const spinnerElement = document.createElement("span");
-			console.appendChild(spinnerElement);
+            await write("Cargando datos de la comunidad...");
+            await spinner(1200);
+            consoleElement.replaceChildren();
 
-			const spinnerChars = ["|", "/", "—", "\\"];
-			let i = 0;
-			const interval = setInterval(() => {
-				spinnerElement.textContent =
-					spinnerChars[i % spinnerChars.length];
-				i++;
-			}, 100);
+            await write("Cargando canales de voz...");
+            await spinner(900);
+            newLine();
+            await write(`Canales cargados: ${channels.length}\n`);
 
-			return () => {
-				clearInterval(interval);
-				spinnerElement.remove();
-			};
-		}
+            for (const channel of channels) {
+                await write(`  - #${channel.name}\n`, 0);
+                await wait(10);
+            }
+            newLine();
 
-		let stopSpinner: Function = infiniteSpinner();
+            await write("Cargando miembros...");
+            await spinner(1200);
+            newLine();
+            await write(`Miembros cargados: ${members.length}\n`);
+            for (const member of members) {
+                await write(`  - ${member.username}\n`, 0);
+                await wait(10);
+            }
+            newLine();
 
-		fetch(
-			"https://discordapp.com/api/guilds/768278151435386900/widget.json",
-		)
-			.then((response) => response.json())
-			.then((data) => {
-				console(data, stopSpinner);
-				startCount(data.presence_count || 0);
-			})
-			.catch(() => {});
+            await write("Finalizando...");
+            await spinner(900);
+            newLine();
+            newLine();
+            await write(
+                `Bienvenido a PyE! Actualmente hay ${presenceCount} personas en línea.\n`,
+            );
 
-		// Focus console on click
+            do {
+                await write("¿Quieres unirte a nosotros?: Si(S) No(N) ");
+                const response = await input();
+                const normalized = response.trim().toLowerCase();
 
-		const container = document.getElementById("console-container");
+                if (normalized === "s" || normalized === "si" || normalized === "sí") {
+                    newLine();
+                    await write("Procesando tu solicitud de unión...");
+                    await spinner(1200);
+                    newLine();
+                    await write("¡Listo! Abrí el enlace para unirte:\n");
+                    appendLink(DISCORD_INVITE, "→ Unirme a Somos PyE");
+                    break;
+                }
 
-		if (container) {
-			container.addEventListener("click", () => {
-				const consoleElement = document.getElementById("console");
-				if (!consoleElement) return;
+                if (normalized === "n" || normalized === "no") {
+                    newLine();
+                    await write("No hay problema :c\n");
+                    await write("¡Que tengas un buen día!\n");
+                    await write(
+                        "Recuerda que siempre eres bienvenido a unirte más tarde.\n",
+                    );
+                    break;
+                }
 
-				const inputs = consoleElement.getElementsByTagName("input");
-				if (!inputs) return;
-				if (inputs.length > 0) {
-					inputs[inputs.length - 1].focus();
-				}
-			});
-		}
-	});
+                newLine();
+                await write("No pude entender tu respuesta.\n");
+                await write("Por favor, intenta nuevamente.\n");
+            } while (true);
+        }
+
+        async function start() {
+            if (consoleIsVisible && !prefersReducedMotion) {
+                const stopSpinner = startInfiniteSpinner();
+                const [data] = await Promise.all([loadWidget(), wait(2500)]);
+                stopSpinner();
+
+                if (!isValidWidget(data)) {
+                    if (consoleElement) {
+                        await write(
+                            "No pudimos cargar los datos de la comunidad.\n",
+                            15,
+                        );
+                        await write(
+                            "Podés unirte igual desde el botón de Discord.\n",
+                            15,
+                        );
+                    }
+                    return;
+                }
+
+                showOnlineCount(data.presence_count ?? 0);
+                await runConsole(data);
+                return;
+            }
+
+            // En móvil (o con movimiento reducido) sólo actualizamos el contador.
+            const data = await loadWidget();
+            showOnlineCount(data?.presence_count ?? 0);
+        }
+
+        // Enfoca la terminal al hacer clic, sin romper la selección de texto.
+        consoleContainer?.addEventListener("click", () => {
+            const inputs = consoleElement.getElementsByTagName("input");
+            inputs[inputs.length - 1]?.focus();
+        });
+
+        start();
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initHero, { once: true });
+    } else {
+        initHero();
+    }
 </script>
+
