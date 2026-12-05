@@ -1,6 +1,8 @@
 ---
 import { DISCORD_INVITE_URL } from "../consts.ts";
 
+const contactEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '').trim();
+
 const inputClasses =
 	"placeholder-(--placeholder) text-white lg:w-[607px] bg-(--bg-3) h-12 px-6 rounded-lg mt-4 text-[16px] focus:outline-none";
 ---
@@ -23,6 +25,7 @@ const inputClasses =
     </div>
     <form
         id="contact-form"
+        data-endpoint={contactEndpoint}
         class="reveal bg-(--bg-4) px-10 py-15 lg:p-15 lg:pr-7 lg:rounded-l-4xl flex flex-col w-full lg:w-auto
                gap-10 text-white text-2xl drop-shadow-2xl drop-shadow-black"
     >
@@ -107,94 +110,8 @@ const inputClasses =
 </style>
 
 <script>
-    function initContactForm() {
-        const form = document.getElementById("contact-form");
-        const status = document.getElementById("contact-status");
-        const button = document.getElementById("send-button");
+    import { initContactForm } from "../scripts/contact-form";
+    import { onReady } from "../scripts/on-ready";
 
-        if (
-            !(form instanceof HTMLFormElement) ||
-            !status ||
-            !(button instanceof HTMLButtonElement)
-        ) {
-            return;
-        }
-
-        const endpoint = (
-            import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? ""
-        ).trim();
-
-        function setStatus(
-            message: string,
-            state: "idle" | "success" | "error" = "idle",
-        ) {
-            status.textContent = message;
-            status.dataset.state = state;
-        }
-
-        form.addEventListener("submit", async (event) => {
-            event.preventDefault();
-            if (!form.checkValidity()) {
-                form.reportValidity();
-                return;
-            }
-
-            const data = new FormData(form);
-            const payload = {
-                name: String(data.get("name") ?? "").trim(),
-                email: String(data.get("email") ?? "").trim(),
-                message: String(data.get("message") ?? "").trim(),
-            };
-
-            if (!endpoint) {
-                setStatus(
-                    "El formulario todavía no está conectado. Escribinos por Discord y te respondemos.",
-                    "error",
-                );
-                return;
-            }
-
-            button.disabled = true;
-            button.textContent = "Enviando...";
-            setStatus("Enviando tu mensaje...");
-
-            try {
-                const response = await fetch(endpoint, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload),
-                });
-
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}`);
-                }
-
-                form.reset();
-                setStatus(
-                    "¡Mensaje enviado! Te respondemos a la brevedad.",
-                    "success",
-                );
-                button.textContent = "Enviado ✔";
-                window.setTimeout(() => {
-                    button.textContent = "Enviar";
-                }, 3000);
-            } catch {
-                setStatus(
-                    "No pudimos enviar el mensaje. Probá de nuevo o escribinos por Discord.",
-                    "error",
-                );
-                button.textContent = "Enviar";
-            } finally {
-                button.disabled = false;
-            }
-        });
-    }
-
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", initContactForm, {
-            once: true,
-        });
-    } else {
-        initContactForm();
-    }
+    onReady(initContactForm);
 </script>

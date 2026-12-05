@@ -107,74 +107,8 @@ const linkAttrs = (href: string) =>
 </style>
 
 <script>
-    function initMobileMenu() {
-        const button = document.getElementById("menu-button");
-        const menu = document.getElementById("mobile-menu");
-        const closeButton = document.getElementById("menu-close");
+    import { initMobileMenu } from "../scripts/mobile-menu";
+    import { onReady } from "../scripts/on-ready";
 
-        if (!button || !menu || !closeButton) return;
-
-        const isOpen = () => menu.getAttribute("aria-hidden") === "false";
-
-        function setOpen(open: boolean) {
-            menu.classList.toggle("translate-x-full", !open);
-            menu.setAttribute("aria-hidden", String(!open));
-            if (open) {
-                menu.removeAttribute("inert");
-            } else {
-                menu.setAttribute("inert", "");
-            }
-            button.setAttribute("aria-expanded", String(open));
-            button.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
-            document.body.classList.toggle("menu-open", open);
-
-            if (open) {
-                menu.querySelector<HTMLElement>("a[href]")?.focus();
-            } else {
-                button.focus();
-            }
-        }
-
-        button.addEventListener("click", () => setOpen(!isOpen()));
-        closeButton.addEventListener("click", () => setOpen(false));
-
-        for (const link of menu.querySelectorAll<HTMLAnchorElement>("a[href]")) {
-            link.addEventListener("click", () => setOpen(false));
-        }
-
-        document.addEventListener("keydown", (event) => {
-            if (event.key === "Escape" && isOpen()) {
-                event.preventDefault();
-                setOpen(false);
-            }
-        });
-
-        // Mantiene el foco dentro del panel mientras está abierto.
-        menu.addEventListener("keydown", (event) => {
-            if (event.key !== "Tab" || !isOpen()) return;
-
-            const focusables = menu.querySelectorAll<HTMLElement>(
-                'a[href], button:not([disabled])',
-            );
-            const first = focusables[0];
-            const last = focusables[focusables.length - 1];
-            if (!first || !last) return;
-
-            if (event.shiftKey && document.activeElement === first) {
-                event.preventDefault();
-                last.focus();
-            } else if (!event.shiftKey && document.activeElement === last) {
-                event.preventDefault();
-                first.focus();
-            }
-        });
-    }
-
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", initMobileMenu, {
-            once: true,
-        });
-    } else {
-        initMobileMenu();
-    }
+    onReady(initMobileMenu);
 </script>
