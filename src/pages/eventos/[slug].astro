@@ -1,5 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
+import Logo from "../../assets/logo.svg";
+import { DISCORD_INVITE_URL } from "../../consts.ts";
 import Layout from "../../layouts/Layout.astro";
 
 export async function getStaticPaths() {
@@ -13,59 +15,189 @@ export async function getStaticPaths() {
 const { evento } = Astro.props;
 const { Content } = await render(evento);
 
+const allEvents = await getCollection("eventos");
+const otherEvents = allEvents
+	.filter((item) => item.id !== evento.id)
+	.sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+	.slice(0, 3);
+
+const author = evento.data.author ?? "Somos PyE";
+
 const dateFormat = new Intl.DateTimeFormat("es-AR", {
 	day: "2-digit",
 	month: "long",
 	year: "numeric",
 	timeZone: "UTC",
 });
+
+const shortDateFormat = new Intl.DateTimeFormat("es-AR", {
+	day: "2-digit",
+	month: "short",
+	timeZone: "UTC",
+});
 ---
 
 <Layout title={evento.data.title} description={evento.data.summary}>
     <div class="w-full bg-[var(--ev-paper)]" style="--ev-paper:#f7f9fc;--ev-card:#ffffff;--ev-ink:#101820;--ev-soft:#39434e;--ev-meta:#647686;--ev-line:#d9e6f2;--ev-accent:#0073c2;--ev-celeste:#008bf9;">
-        <article class="mx-auto w-full max-w-[820px] px-5 py-24 text-[var(--ev-soft)]">
-        <a
-            href="/eventos/"
-            class="text-sm text-[var(--ev-accent)] underline underline-offset-4"
-            >Volver a eventos</a
+        <article>
+        <header
+            class:list={[
+                "relative isolate overflow-hidden",
+                evento.data.cover ? "bg-[#0b1220]" : "hero-fallback",
+            ]}
         >
-        {
-            evento.data.cover && (
-                <img
-                    src={evento.data.cover}
-                    alt=""
-                    width="1200"
-                    height="630"
-                    class="mt-8 aspect-[16/9] w-full rounded-3xl object-cover"
-                />
-            )
-        }
-        <p
-            class="mt-8 text-[11px] uppercase tracking-[0.18em] text-[var(--ev-accent)]"
+            {
+                evento.data.cover && (
+                    <img
+                        src={evento.data.cover}
+                        alt=""
+                        width="1200"
+                        height="630"
+                        class="absolute inset-0 h-full w-full object-cover object-center"
+                    />
+                )
+            }
+            <div class="hero-scrim absolute inset-0" aria-hidden="true"></div>
+            <div
+                class="relative mx-auto flex min-h-[360px] w-full max-w-[1200px] flex-col justify-end px-5 pb-10 pt-28 lg:min-h-[460px] lg:pb-14"
+            >
+                <span
+                    class="text-[11px] uppercase tracking-[0.18em] text-[#9fd8ff]"
+                >
+                    {evento.data.tag} · {dateFormat.format(evento.data.date)}
+                </span>
+                <h1
+                    class="mt-3 max-w-[20ch] font-[Bebas_Neue] text-5xl font-normal leading-[0.95] text-white lg:text-8xl"
+                >
+                    {evento.data.title}
+                </h1>
+            </div>
+        </header>
+
+        <div
+            class="mx-auto grid w-full max-w-[1200px] gap-12 px-5 py-16 lg:grid-cols-[minmax(0,1fr)_320px]"
         >
-            {evento.data.tag} · {dateFormat.format(evento.data.date)}
-            {evento.data.location && <> · {evento.data.location}</>}
-        </p>
-        <h1
-            class="mt-4 font-[Bebas_Neue] text-5xl font-normal text-[var(--ev-ink)] lg:text-7xl"
-        >
-            {evento.data.title}
-        </h1>
-        <p class="mt-6 max-w-[62ch] text-lg text-[var(--ev-soft)]">
-            {evento.data.summary}
-        </p>
-        <div class="contenido mt-10">
-            <Content />
+            <div class="min-w-0">
+                <p class="max-w-[62ch] text-lg text-[var(--ev-soft)]">
+                    {evento.data.summary}
+                </p>
+                <div class="contenido mt-10">
+                    <Content />
+                </div>
+            </div>
+
+            <aside class="flex flex-col gap-6 lg:sticky lg:top-6 lg:self-start">
+                <div class="rounded-2xl border border-[var(--ev-line)] bg-[var(--ev-card)] p-6">
+                    <div class="flex items-center gap-4">
+                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--ev-celeste)]">
+                            <Logo width="22" height="22" class="text-white" />
+                        </span>
+                        <div>
+                            <p class="font-[Bebas_Neue] text-xl font-normal text-[var(--ev-ink)]">
+                                {author}
+                            </p>
+                            <p class="text-[11px] uppercase tracking-[0.16em] text-[var(--ev-meta)]">
+                                Comunidad
+                            </p>
+                        </div>
+                    </div>
+                    <p class="mt-4 text-sm leading-relaxed text-[var(--ev-soft)]">
+                        Comunidad de programación y estudio en Discord.
+                    </p>
+                    <a
+                        href={DISCORD_INVITE_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="mt-4 inline-block text-sm text-[var(--ev-accent)] underline underline-offset-4"
+                        >Sumate al Discord</a
+                    >
+                </div>
+
+                <div class="rounded-2xl border border-[var(--ev-line)] bg-[var(--ev-card)] p-6">
+                    <h2 class="font-[Bebas_Neue] text-xl font-normal text-[var(--ev-ink)]">
+                        Detalles
+                    </h2>
+                    <dl class="mt-3 flex flex-col gap-2 text-sm">
+                        <div class="flex items-baseline justify-between gap-4">
+                            <dt class="text-[var(--ev-meta)]">Tipo</dt>
+                            <dd class="text-[var(--ev-ink)]">{evento.data.tag}</dd>
+                        </div>
+                        <div class="flex items-baseline justify-between gap-4">
+                            <dt class="text-[var(--ev-meta)]">Fecha</dt>
+                            <dd class="text-right text-[var(--ev-ink)]">
+                                {dateFormat.format(evento.data.date)}
+                            </dd>
+                        </div>
+                        {
+                            evento.data.location && (
+                                <div class="flex items-baseline justify-between gap-4">
+                                    <dt class="text-[var(--ev-meta)]">Lugar</dt>
+                                    <dd class="text-right text-[var(--ev-ink)]">
+                                        {evento.data.location}
+                                    </dd>
+                                </div>
+                            )
+                        }
+                    </dl>
+                </div>
+
+                {
+                    otherEvents.length > 0 && (
+                        <div class="rounded-2xl border border-[var(--ev-line)] bg-[var(--ev-card)] p-6">
+                            <h2 class="font-[Bebas_Neue] text-xl font-normal text-[var(--ev-ink)]">
+                                Otras notas
+                            </h2>
+                            <ul class="mt-3 flex flex-col gap-3">
+                                {otherEvents.map((other) => (
+                                    <li>
+                                        <a
+                                            href={`/eventos/${other.id}/`}
+                                            class="group block text-sm"
+                                        >
+                                            <span class="block text-[11px] uppercase tracking-[0.16em] text-[var(--ev-meta)]">
+                                                {shortDateFormat.format(other.data.date)}
+                                            </span>
+                                            <span class="text-[var(--ev-soft)] group-hover:text-[var(--ev-accent)] group-hover:underline">
+                                                {other.data.title}
+                                            </span>
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )
+                }
+
+                <a
+                    href="/eventos/"
+                    class="text-sm text-[var(--ev-accent)] underline underline-offset-4"
+                    >Volver a eventos</a
+                >
+            </aside>
         </div>
         </article>
     </div>
 </Layout>
 
 <style>
+    .hero-scrim {
+        background: linear-gradient(
+            180deg,
+            rgba(8, 14, 24, 0.12) 0%,
+            rgba(8, 14, 24, 0.38) 45%,
+            rgba(8, 14, 24, 0.9) 100%
+        );
+    }
+
+    .hero-fallback {
+        background: linear-gradient(135deg, #008bf9 0%, #004a84 100%);
+    }
+
     .contenido :global(p) {
         margin: 1.25rem 0;
-        font-size: 1.125rem;
-        line-height: 1.75;
+        font-size: 1.0625rem;
+        line-height: 1.8;
+        color: var(--ev-soft);
     }
 
     .contenido :global(h2) {
@@ -80,7 +212,8 @@ const dateFormat = new Intl.DateTimeFormat("es-AR", {
     .contenido :global(ol) {
         margin: 1.25rem 0;
         padding-left: 1.5rem;
-        line-height: 1.75;
+        line-height: 1.8;
+        color: var(--ev-soft);
     }
 
     .contenido :global(li) {

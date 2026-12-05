@@ -14,6 +14,7 @@ import { z } from 'astro/zod';
  * - tag:      "Evento" o "Nota"
  * - summary:  bajada corta que se usa en las tarjetas y en el SEO
  * - cover:    imagen opcional en /public (ej. "/covers/mi-evento.png")
+ * - author:   autor opcional (por defecto "Somos PyE")
  * - location: lugar opcional (solo eventos)
  *
  * El cuerpo Markdown acepta párrafos, títulos, listas, enlaces e imágenes
@@ -27,6 +28,7 @@ const eventos = defineCollection({
 		tag: z.enum(['Evento', 'Nota']),
 		summary: z.string(),
 		cover: z.string().optional(),
+		author: z.string().optional(),
 		location: z.string().optional(),
 	}),
 });
