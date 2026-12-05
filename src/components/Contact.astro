@@ -1,38 +1,44 @@
 ---
+import { DISCORD_INVITE_URL } from "../consts.ts";
 
+const inputClasses =
+	"placeholder-(--placeholder) text-white lg:w-[607px] bg-(--bg-3) h-12 px-6 rounded-lg mt-4 text-[16px] focus:outline-none";
 ---
 
 <section
     id="contact"
     class="flex overflow-hidden lg:overflow-visible flex-col lg:flex-row justify-between items-center gap-10 py-0 lg:pl-15"
+    aria-labelledby="contact-title"
 >
     <div class="reveal lg:w-[540px] flex flex-col gap-6 px-10">
-        <div
+        <h2
+            id="contact-title"
             class="text-6xl lg:text-7xl font-[Bebas_Neue] font-normal text-(--text-1)"
         >
             ¿Quieres colaborar con nosotros?
-        </div>
-        <div class="text-(--text-2) text-[20px] lg:text-2xl">
+        </h2>
+        <p class="text-(--text-2) text-[20px] lg:text-2xl">
             ¡Envíanos un mensaje y nos pondremos en contacto contigo!
-        </div>
+        </p>
     </div>
     <form
+        id="contact-form"
         class="reveal bg-(--bg-4) px-10 py-15 lg:p-15 lg:pr-7 lg:rounded-l-4xl flex flex-col w-full lg:w-auto
                gap-10 text-white text-2xl drop-shadow-2xl drop-shadow-black"
     >
-        <span class="text-6xl font-[Bebas_Neue] font-normal mb-2"
-            >Contáctanos</span
-        >
+        <h3 class="text-6xl font-[Bebas_Neue] font-normal mb-2">Contáctanos</h3>
         <div class="flex flex-col">
             <label class="font-[Bebas_Neue] font-normal" for="name"
                 >Nombre</label
             >
             <input
-                class="placeholder-(--placeholder) text-white lg:w-[607px] bg-(--bg-3) h-12 px-6 rounded-lg mt-4 text-[16px] focus:outline-none"
+                class={inputClasses}
                 type="text"
                 id="name"
                 name="name"
-                placeholder="Ingresa tu nombre"
+                placeholder="Tu nombre"
+                autocomplete="name"
+                required
             />
         </div>
         <div class="flex flex-col">
@@ -40,11 +46,13 @@
                 >Correo Electrónico</label
             >
             <input
-                class="placeholder-(--placeholder) text-white lg:w-[607px] bg-(--bg-3) h-12 px-6 rounded-lg mt-4 text-[16px] focus:outline-none"
+                class={inputClasses}
                 type="email"
                 id="email"
                 name="email"
-                placeholder="Ingresa tu nombre"
+                placeholder="vos@ejemplo.com"
+                autocomplete="email"
+                required
             />
         </div>
         <div class="flex flex-col">
@@ -56,70 +64,137 @@
                 id="message"
                 name="message"
                 rows="3"
-                placeholder="Ingresa tu nombre"></textarea>
+                placeholder="Contanos qué tenés en mente"
+                maxlength="2000"
+                required></textarea>
         </div>
-        <button
-            id="send-button"
-            class="bg-(--bg-2) hover:cursor-pointer text-[20px] text-(--text-1) h-12 rounded-lg font-[Bebas_Neue] font-normal text-2xl"
-            >Enviar</button
-        >
+        <div class="flex flex-col gap-3">
+            <button
+                id="send-button"
+                type="submit"
+                class="bg-(--bg-2) hover:cursor-pointer text-[20px] text-(--text-1) h-12 rounded-lg font-[Bebas_Neue] font-normal text-2xl disabled:opacity-60 disabled:cursor-not-allowed"
+                >Enviar</button
+            >
+            <p
+                id="contact-status"
+                class="text-sm text-(--text-2) min-h-5"
+                role="status"
+                aria-live="polite"
+                data-state="idle"
+            >
+            </p>
+            <p class="text-sm text-(--text-2)">
+                ¿Preferís Discord?{" "}
+                <a
+                    class="underline"
+                    href={DISCORD_INVITE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer">Escribinos por ahí</a
+                >
+            </p>
+        </div>
     </form>
 </section>
 
+<style>
+    #contact-status[data-state="success"] {
+        color: #19e64c;
+    }
+
+    #contact-status[data-state="error"] {
+        color: #ff9d9d;
+    }
+</style>
+
 <script>
-    window.addEventListener("DOMContentLoaded", () => {
-        const sendBtn = document.getElementById(
-            "send-button",
-        ) as HTMLButtonElement;
-        if (!sendBtn) return;
+    function initContactForm() {
+        const form = document.getElementById("contact-form");
+        const status = document.getElementById("contact-status");
+        const button = document.getElementById("send-button");
 
-        sendBtn.addEventListener("click", (e) => {
-            e.preventDefault();
+        if (
+            !(form instanceof HTMLFormElement) ||
+            !status ||
+            !(button instanceof HTMLButtonElement)
+        ) {
+            return;
+        }
 
-            sendBtn.disabled = true;
-            sendBtn.innerText = "Enviando...";
+        const endpoint = (
+            import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? ""
+        ).trim();
 
-            const nameInput = document.getElementById(
-                "name",
-            ) as HTMLInputElement;
-            const emailInput = document.getElementById(
-                "email",
-            ) as HTMLInputElement;
-            const messageInput = document.getElementById(
-                "message",
-            ) as HTMLInputElement;
+        function setStatus(
+            message: string,
+            state: "idle" | "success" | "error" = "idle",
+        ) {
+            status.textContent = message;
+            status.dataset.state = state;
+        }
 
-            if (!nameInput || !emailInput || !messageInput) return;
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
 
-            fetch("http://localhost:3000/contact", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    name: nameInput.value,
-                    email: emailInput.value,
-                    message: messageInput.value,
-                }),
-            })
-                .then((response) => {
-                    if (response.ok) {
-                        sendBtn.disabled = false;
-                        sendBtn.innerText = "Enviado ✔";
-                        setTimeout(() => {
-                            sendBtn.innerText = "Enviar";
-                        }, 3000);
-                        nameInput.value = "";
-                        emailInput.value = "";
-                        messageInput.value = "";
-                    } else {
-                        alert("Error al enviar el mensaje.");
-                    }
-                })
-                .catch((error) => {
-                    console.error("Error:", error);
-                    alert("Error al enviar el mensaje.");
+            const data = new FormData(form);
+            const payload = {
+                name: String(data.get("name") ?? "").trim(),
+                email: String(data.get("email") ?? "").trim(),
+                message: String(data.get("message") ?? "").trim(),
+            };
+
+            if (!endpoint) {
+                setStatus(
+                    "El formulario todavía no está conectado. Escribinos por Discord y te respondemos.",
+                    "error",
+                );
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = "Enviando...";
+            setStatus("Enviando tu mensaje...");
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload),
                 });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                form.reset();
+                setStatus(
+                    "¡Mensaje enviado! Te respondemos a la brevedad.",
+                    "success",
+                );
+                button.textContent = "Enviado ✔";
+                window.setTimeout(() => {
+                    button.textContent = "Enviar";
+                }, 3000);
+            } catch {
+                setStatus(
+                    "No pudimos enviar el mensaje. Probá de nuevo o escribinos por Discord.",
+                    "error",
+                );
+                button.textContent = "Enviar";
+            } finally {
+                button.disabled = false;
+            }
         });
-    });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initContactForm, {
+            once: true,
+        });
+    } else {
+        initContactForm();
+    }
 </script>
