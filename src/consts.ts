@@ -19,6 +19,7 @@ export interface NavLink {
 
 export const NAVIGATION_LINKS: NavLink[] = [
 	{ name: 'Unirme', href: DISCORD_INVITE_URL },
+	{ name: 'Eventos', href: '/eventos/' },
 	{ name: 'Contactos', href: '#contact' },
 	{ name: 'GitHub', href: GITHUB_URL },
 ];
